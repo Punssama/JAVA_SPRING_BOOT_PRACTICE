@@ -2,7 +2,6 @@ package com.java.spring_boot_practice.mappers;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.factory.Mappers;
 
 import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
 import com.java.spring_boot_practice.DTOs.requests.manager.AdminUserCreateRequestDTO;
@@ -31,6 +30,7 @@ public interface UserMapper {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "deletedAt", ignore = true)
     @Mapping(target = "userRole", ignore = true)
+    @Mapping(target = "userStatus", ignore = true)
     User toUserForAdmin(AdminUserCreateRequestDTO adminUserCreateRequestDTO);
 
 }
