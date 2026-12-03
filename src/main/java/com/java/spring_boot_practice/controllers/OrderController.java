@@ -15,11 +15,11 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,14 +28,15 @@ public class OrderController {
     private final OrderServices orderServices;
 
     @GetMapping()
+    @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<List<OrderResponseDTO>> getAllOrders() {
         List<OrderResponseDTO> orders = orderServices.getAllOrders();
         return ResponseEntity.status(HttpStatus.OK).body(orders);
     }
 
     @GetMapping("/{id}")
-    public Eorder getOrderById(@PathVariable Long id) {
-        return orderServices.getOrderById(id);
+    public ResponseEntity<OrderResponseDTO> getOrderById(@PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.OK).body(orderServices.getOrderById(id));
     }
 
     @PostMapping("/place")

@@ -15,8 +15,6 @@ import com.java.spring_boot_practice.models.Staff;
 // @Component
 public interface StaffMapper {
 
-    StaffMapper INSTANCE = Mappers.getMapper(StaffMapper.class);
-
     @Mapping(source = "department.departmentName", target = "departmentName")
     @Mapping(source = "user.userId", target = "userId")
     StaffResponseDTO toStaffResponseDTO(Staff staff);

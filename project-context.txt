@@ -48,25 +48,39 @@ src/
         java/
           spring_boot_practice/
             Configs/
+              JwtACConfiguration.java
+              JwtDecoderConfiguration.java
+              RedisConfiguration.java
               SecurityConfig.java
             controllers/
+              AdminController.java
               AuthController.java
               OrderController.java
               StaffController.java
               UserController.java
             DTOs/
               requests/
+                manager/
+                  AdminUserCreateRequestDTO.java
                 AuthRequestDTO.java
+                LogoutRequestDTO.java
                 OrderItemRequestDTO.java
                 OrderRequestDTO.java
+                RefreshTokenDTO.java
                 StaffRequestDTO.java
                 UserRequestDTO.java
               responses/
+                AuthReponseDTO.java
                 OrderItemsResponseDTO.java
                 OrderResponseDTO.java
                 StaffResponseDTO.java
                 UserResponseDTO.java
               ErrorResponse.java
+              JwtInfo.java
+              TokenPayload.java
+            Enums/
+              Permission.java
+              Role.java
             exceptions/
               DuplicateResourceException.java
               GeneralException.java
@@ -88,6 +102,7 @@ src/
               PurchaseDetail.java
               PurchaseDetailId.java
               PurchaseReceipt.java
+              RedisToken.java
               Shipment.java
               Staff.java
               Supplier.java
@@ -97,6 +112,7 @@ src/
               DepartmentRepo.java
               OrderRepo.java
               ProductRepo.java
+              RedisRepo.java
               StaffRepo.java
               UserRepo.java
             services/
@@ -107,12 +123,13 @@ src/
                 UserServiceImpl.java
               AuthServices.java
               DepartmentServices.java
+              JwtServices.java
               OrderServices.java
               StaffServices.java
               UserServices.java
             SpringBootPracticeApplication.java
     resources/
-      application.properties
+      application.yaml
   test/
     java/
       com/
@@ -125,32 +142,211 @@ pom.xml
 <files>
 This section contains the contents of the repository's files.
 
+<file path="src/main/java/com/java/spring_boot_practice/Configs/JwtACConfiguration.java">
+package com.java.spring_boot_practice.Configs;
+
+import java.util.List;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.stereotype.Component;
+
+import com.java.spring_boot_practice.Enums.Role;
+
+@Component
+public class JwtACConfiguration {
+    // @Bean
+    // public JwtAuthenticationConverter jwtAuthenticationConverter() {
+    // JwtAuthenticationConverter authoritiesConverter = new
+    // JwtAuthenticationConverter();
+    // authoritiesConverter.setJwtGrantedAuthoritiesConverter(jwt -> {
+    // String roleName = jwt.getClaimAsString("role");
+    // if (roleName == null || roleName.isBlank()) {
+    // return List.of();
+    // }
+    // try {
+    // return Role.valueOf(roleName.toUpperCase()).getGrantedAuthorities();
+    // } catch (IllegalArgumentException e) {
+    // return List.of();
+    // }
+    // });
+    // return authoritiesConverter;
+
+    // }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Configs/JwtDecoderConfiguration.java">
+package com.java.spring_boot_practice.Configs;
+
+import java.nio.charset.StandardCharsets;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.stereotype.Component;
+
+import com.java.spring_boot_practice.services.JwtServices;
+import java.util.Objects;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class JwtDecoderConfiguration implements JwtDecoder {
+
+    private final JwtServices jwtServices;
+    private NimbusJwtDecoder nimbusJwtDecoder = null;
+    @Value("${jwt.secret-key}")
+    private String secretKey;
+
+    @Override
+    public Jwt decode(String token) throws JwtException {
+        // TODO Auto-generated method stub
+        log.info("Decoding JWT Token");
+        if (!jwtServices.verifyAccessToken(token)) {
+            throw new JwtException("Invalid or expired token");
+        }
+        if (Objects.isNull(nimbusJwtDecoder)) { //
+            SecretKey secretKeySpec = new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), "HS512");
+            nimbusJwtDecoder = NimbusJwtDecoder.withSecretKey(secretKeySpec).macAlgorithm(MacAlgorithm.HS512).build();
+        }
+
+        return nimbusJwtDecoder.decode(token);
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Configs/RedisConfiguration.java">
+package com.java.spring_boot_practice.Configs;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+
+@Configuration
+public class RedisConfiguration {
+    @Value("${data.redis.host}")
+    String host;
+    @Value("${data.redis.port}")
+    int port;
+
+    @Bean
+    public LettuceConnectionFactory redisConnectionFactory() {
+        return new LettuceConnectionFactory(new RedisStandaloneConfiguration(host, port));
+    }
+
+}
+</file>
+
 <file path="src/main/java/com/java/spring_boot_practice/Configs/SecurityConfig.java">
 package com.java.spring_boot_practice.Configs;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
+import com.java.spring_boot_practice.Enums.Role;
+
+import lombok.RequiredArgsConstructor;
+
+@EnableMethodSecurity
 @Configuration
+@RequiredArgsConstructor
 public class SecurityConfig {
+    private final JwtDecoderConfiguration jwtDecoderConfiguration;
+    private final JwtACConfiguration jwtACConfiguration;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.csrf(AbstractHttpConfigurer::disable) // Tắt CSRF để test
+                // POST/PUT/DELETE trên Swagger/Postman
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/api/v1/auth/**", "/swagger-ui/**").permitAll()
+                        .anyRequest().authenticated() // Tạm
+                // cho
+                // phép
+                // toàn bộ request đi qua
+                // trong lúc đang code CRUD
+
+                ).oauth2ResourceServer(oauth2 -> oauth2.jwt(jwtConfigurer -> jwtConfigurer
+                        .decoder(jwtDecoderConfiguration).jwtAuthenticationConverter(jwtAuthenticationConverter())));
+
+        return http.build();
+    }
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf(AbstractHttpConfigurer::disable) // Tắt CSRF để test POST/PUT/DELETE trên Swagger/Postman
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll() // Tạm cho phép toàn bộ request đi qua
-                                                                             // trong lúc đang code CRUD
-                );
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtAuthenticationConverter authoritiesConverter = new JwtAuthenticationConverter();
+        authoritiesConverter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            String roleName = jwt.getClaimAsString("role");
+            if (roleName == null || roleName.isBlank()) {
+                return List.of();
+            }
+            try {
+                return Role.valueOf(roleName.toUpperCase()).getGrantedAuthorities();
+            } catch (IllegalArgumentException e) {
+                return List.of();
+            }
+        });
+        return authoritiesConverter;
 
-        return http.build();
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/controllers/AdminController.java">
+package com.java.spring_boot_practice.controllers;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.java.spring_boot_practice.DTOs.requests.manager.AdminUserCreateRequestDTO;
+import com.java.spring_boot_practice.models.User;
+import com.java.spring_boot_practice.services.UserServices;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+@RestController
+@RequestMapping("/api/v1/admin")
+@RequiredArgsConstructor
+public class AdminController {
+    private final UserServices userServices;
+
+    @PostMapping()
+    public ResponseEntity<User> createUser(@Valid @RequestBody AdminUserCreateRequestDTO adminUserCreateRequestDTO) {
+        // TODO: process POST request
+        User user = userServices.createUserForAdmin(adminUserCreateRequestDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
 }
@@ -159,31 +355,39 @@ public class SecurityConfig {
 <file path="src/main/java/com/java/spring_boot_practice/controllers/AuthController.java">
 package com.java.spring_boot_practice.controllers;
 
+import com.java.spring_boot_practice.services.JwtServices;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.java.spring_boot_practice.DTOs.JwtInfo;
 import com.java.spring_boot_practice.DTOs.requests.AuthRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.LogoutRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.RefreshTokenDTO;
 import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
 import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.AuthReponseDTO;
 import com.java.spring_boot_practice.services.AuthServices;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
+@Slf4j
 public class AuthController {
     private final AuthServices authServices;
 
     @PostMapping("/login")
-    public ResponseEntity<UserResponseDTO> login(@Valid @RequestBody AuthRequestDTO authRequestDTO) {
-        UserResponseDTO logged = authServices.login(authRequestDTO);
+    public ResponseEntity<AuthReponseDTO> login(@Valid @RequestBody AuthRequestDTO authRequestDTO) {
+        AuthReponseDTO logged = authServices.login(authRequestDTO);
         return ResponseEntity.status(HttpStatus.OK).body(logged);
     }
 
@@ -193,6 +397,22 @@ public class AuthController {
         UserResponseDTO registered = authServices.register(userRequestDTO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(registered);
+    }
+
+    @PostMapping("/logout")
+    public void logout(@RequestHeader("Authorization") String authHeader,
+            @Valid @RequestBody LogoutRequestDTO logoutRequestDTO) {
+        // TODO: process POST request
+        authHeader = authHeader.replace("Bearer", "").trim();
+        authServices.logout(authHeader, logoutRequestDTO);
+        // log.info("token:{}", authHeader);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthReponseDTO> refreshToken(@Valid @RequestBody RefreshTokenDTO refreshTokenDTO) {
+        // TODO: process POST request
+        return ResponseEntity.status(HttpStatus.OK).body(authServices.refreshToken(refreshTokenDTO));
+
     }
 
 }
@@ -216,11 +436,11 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequiredArgsConstructor
@@ -229,14 +449,15 @@ public class OrderController {
     private final OrderServices orderServices;
 
     @GetMapping()
+    @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<List<OrderResponseDTO>> getAllOrders() {
         List<OrderResponseDTO> orders = orderServices.getAllOrders();
         return ResponseEntity.status(HttpStatus.OK).body(orders);
     }
 
     @GetMapping("/{id}")
-    public Eorder getOrderById(@PathVariable Long id) {
-        return orderServices.getOrderById(id);
+    public ResponseEntity<OrderResponseDTO> getOrderById(@PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.OK).body(orderServices.getOrderById(id));
     }
 
     @PostMapping("/place")
@@ -257,6 +478,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -281,30 +503,35 @@ public class StaffController {
     private final StaffServices staffService;
 
     @GetMapping()
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<List<StaffResponseDTO>> getAllStaffs() {
         List<StaffResponseDTO> staffs = staffService.getAllStaffs();
         return ResponseEntity.ok(staffs);
     }
 
     @GetMapping("/{code}")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<StaffResponseDTO> getByStaffCode(@PathVariable String code) {
         StaffResponseDTO staff = staffService.getByStaffCode(code);
         return ResponseEntity.ok(staff);
     }
 
     @PostMapping()
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<StaffResponseDTO> createStaff(@Valid @RequestBody StaffRequestDTO request) {
         StaffResponseDTO createdStaff = staffService.createStaff(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdStaff);
     }
 
     @PatchMapping("/{code}")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity patchStaff(@PathVariable String code, @RequestBody StaffRequestDTO request) {
         staffService.patchStaff(code, request);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{code}")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity deleteStaff(@PathVariable String code) {
         staffService.deleteStaff(code);
         return ResponseEntity.noContent().build();
@@ -338,7 +565,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @RequestMapping("/api/v1/user")
 @RequiredArgsConstructor
 public class UserController {
-    UserServices userServices;
+    private final UserServices userServices;
 
     @PostMapping()
     public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO userRequestDTO) {
@@ -356,6 +583,29 @@ public class UserController {
 }
 </file>
 
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/manager/AdminUserCreateRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests.manager;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class AdminUserCreateRequestDTO {
+    @NotBlank
+    private String fullName;
+    @NotBlank
+    private String userName;
+    @NotBlank
+    private String userPassword;
+    @Email
+    private String email;
+    @NotBlank
+    private String userRole;
+
+}
+</file>
+
 <file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/AuthRequestDTO.java">
 package com.java.spring_boot_practice.DTOs.requests;
 
@@ -369,6 +619,17 @@ public class AuthRequestDTO {
     @NotBlank
     private String userPassword;
 
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/LogoutRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import lombok.Data;
+
+@Data
+public class LogoutRequestDTO {
+    private String refreshToken;
 }
 </file>
 
@@ -410,6 +671,20 @@ public class OrderRequestDTO {
     @Valid
     private List<OrderItemRequestDTO> items = new ArrayList<>();
     private String staffCode;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/RefreshTokenDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class RefreshTokenDTO {
+    @NotBlank
+    private String refreshToken;
 
 }
 </file>
@@ -464,6 +739,21 @@ public class UserRequestDTO {
 }
 </file>
 
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/AuthReponseDTO.java">
+package com.java.spring_boot_practice.DTOs.responses;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class AuthReponseDTO {
+    private String accessToken;
+    private String refreshToken;
+
+}
+</file>
+
 <file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/OrderItemsResponseDTO.java">
 package com.java.spring_boot_practice.DTOs.responses;
 
@@ -493,6 +783,7 @@ import lombok.Data;
 @Data
 public class OrderResponseDTO {
     private String customerName;
+    private String staffName;
     private List<OrderItemsResponseDTO> items = new ArrayList<>();
     private BigDecimal totalPriceOfOrder;
     private String status;
@@ -552,6 +843,113 @@ public class ErrorResponse {
     private String message;
     private String path;
     private LocalDateTime timestamp;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/JwtInfo.java">
+package com.java.spring_boot_practice.DTOs;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class JwtInfo implements Serializable {
+    private String jwtId;
+    private String type;
+    private String userName;
+    private Date issueTime;
+    private Date expiredTime;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/TokenPayload.java">
+package com.java.spring_boot_practice.DTOs;
+
+import java.util.Date;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class TokenPayload {
+    private String token;
+    private String jwtId;
+    private Date expiredTime;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Enums/Permission.java">
+package com.java.spring_boot_practice.Enums;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@AllArgsConstructor
+public enum Permission {
+    // Order
+    ORDER_READ("order:read"), ORDER_CREATE("order:create"),
+
+    // Staff
+    STAFF_READ("staff:read"), STAFF_CREATE("staff:create"), STAFF_UPDATE("staff:update"), STAFF_DELETE("staff:delete"),
+    // User
+    USER_READ("user:read"), USER_CREATE("user:create"), USER_UPDATE("user:update"), USER_DELETE("user:delte");
+
+    private final String value;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Enums/Role.java">
+package com.java.spring_boot_practice.Enums;
+
+import static com.java.spring_boot_practice.Enums.Permission.*;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public enum Role {
+    CUSTOMER(Set.of(ORDER_CREATE, ORDER_READ)),
+
+    STAFF(Set.of(ORDER_CREATE, ORDER_CREATE, STAFF_READ)),
+
+    MANAGER(Set.of(STAFF_CREATE, STAFF_DELETE, STAFF_UPDATE, STAFF_READ, ORDER_CREATE, ORDER_CREATE)),
+
+    ADMIN(Set.of(USER_CREATE, USER_CREATE, USER_CREATE, USER_DELETE));
+
+    private final Set<Permission> permissions;
+
+    public Collection<GrantedAuthority> getGrantedAuthorities() {
+        List<GrantedAuthority> authorities = this.permissions.stream()
+                .map(p -> (GrantedAuthority) new SimpleGrantedAuthority(p.getValue())).collect(Collectors.toList());
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + this.name()));
+        return authorities;
+    }
 
 }
 </file>
@@ -689,7 +1087,6 @@ import java.math.BigDecimal;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.factory.Mappers;
 
 import com.java.spring_boot_practice.DTOs.responses.OrderItemsResponseDTO;
 import com.java.spring_boot_practice.DTOs.responses.OrderResponseDTO;
@@ -698,19 +1095,19 @@ import com.java.spring_boot_practice.models.OrderDetail;
 
 @Mapper(componentModel = "spring")
 public interface OrderMapper {
-    OrderMapper INSTANCE = Mappers.getMapper(OrderMapper.class);
 
     @Mapping(source = "customer.customerName", target = "customerName")
     @Mapping(source = "orderDetails", target = "items")
-    @Mapping(target = "totalPriceOfOrder", expression = "java(caculateTotal(eorder))")
+    @Mapping(target = "totalPriceOfOrder", expression = "java(calculateTotal(eorder))")
     @Mapping(source = "status", target = "status")
+    @Mapping(source = "staff.staffName", target = "staffName")
     OrderResponseDTO toOrderResponseDTO(Eorder eorder);
 
     @Mapping(source = "product.prodName", target = "prodName")
     @Mapping(target = "total", expression = "java(detail.getUnitPrice().multiply(java.math.BigDecimal.valueOf(detail.getQuantity())))")
     OrderItemsResponseDTO toOrderItemsResponseDTO(OrderDetail detail);
 
-    default BigDecimal caculateTotal(Eorder eorder) {
+    default BigDecimal calculateTotal(Eorder eorder) {
         if (eorder.getOrderDetails() == null) {
             return BigDecimal.ZERO;
         }
@@ -738,8 +1135,6 @@ import com.java.spring_boot_practice.models.Staff;
 @Mapper(componentModel = "spring")
 // @Component
 public interface StaffMapper {
-
-    StaffMapper INSTANCE = Mappers.getMapper(StaffMapper.class);
 
     @Mapping(source = "department.departmentName", target = "departmentName")
     @Mapping(source = "user.userId", target = "userId")
@@ -776,12 +1171,12 @@ import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.manager.AdminUserCreateRequestDTO;
 import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
 import com.java.spring_boot_practice.models.User;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
-    UserMapper INSTANCE = Mappers.getMapper(UserMapper.class);
 
     UserResponseDTO toUserResponseDto(User user);
 
@@ -794,6 +1189,15 @@ public interface UserMapper {
     @Mapping(target = "deletedAt", ignore = true)
     @Mapping(target = "userRole", ignore = true)
     User toUser(UserRequestDTO userRequestDto);
+
+    @Mapping(target = "userId", ignore = true)
+    @Mapping(target = "userPasswordHash", ignore = true)
+    @Mapping(target = "userCode", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "deletedAt", ignore = true)
+    @Mapping(target = "userRole", ignore = true)
+    User toUserForAdmin(AdminUserCreateRequestDTO adminUserCreateRequestDTO);
 
 }
 </file>
@@ -1098,6 +1502,8 @@ public class ProductType {
 <file path="src/main/java/com/java/spring_boot_practice/models/PurchaseDetail.java">
 package com.java.spring_boot_practice.models;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -1132,7 +1538,7 @@ public class PurchaseDetail {
     @MapsId("prodId")
     private Product product;
     private int quantity;
-    private double price;
+    private BigDecimal price;
 
 }
 </file>
@@ -1211,6 +1617,38 @@ public class PurchaseReceipt {
 }
 </file>
 
+<file path="src/main/java/com/java/spring_boot_practice/models/RedisToken.java">
+package com.java.spring_boot_practice.models;
+
+import java.util.concurrent.TimeUnit;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.redis.core.RedisHash;
+import org.springframework.data.redis.core.TimeToLive;
+import org.springframework.data.redis.core.index.Indexed;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Setter
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@RedisHash("jwt_token")
+@Builder
+public class RedisToken {
+    @Id
+    private String jwtId;
+    // @Indexed
+    // private String userCode;
+    @TimeToLive(unit = TimeUnit.SECONDS)
+    private Long ttl;
+}
+</file>
+
 <file path="src/main/java/com/java/spring_boot_practice/models/Shipment.java">
 package com.java.spring_boot_practice.models;
 
@@ -1253,7 +1691,7 @@ public class Shipment {
 
     @Enumerated(EnumType.STRING)
     private InnerShipment status;
-    private LocalDateTime deliverdAt;
+    private LocalDateTime deliveredAt;
     private LocalDateTime ShippedAt;
     private String description;
 }
@@ -1383,12 +1821,17 @@ public class Supplier {
 package com.java.spring_boot_practice.models;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.UuidGenerator;
+import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -1399,6 +1842,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.Builder.Default;
 
 @Entity
 @NoArgsConstructor
@@ -1407,6 +1851,7 @@ import lombok.Setter;
 @Setter
 @Table(name = "users")
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
@@ -1466,16 +1911,23 @@ import com.java.spring_boot_practice.models.Eorder;
 import java.util.List;
 
 public interface OrderRepo extends JpaRepository<Eorder, Long> {
-    @Query("""
-            SELECT DISTINCT o FROM Eorder o
-            LEFT JOIN FETCH o.customer
-            LEFT JOIN FETCH o.orderDetails od
-            LEFT JOIN FETCH od.product
-            WHERE o.orderId = :orderId
-            """)
-    Optional<Eorder> findByIdWithDetails(@Param("orderId") Long orderId);
+        @Query("""
+                        SELECT DISTINCT o FROM Eorder o
+                        LEFT JOIN FETCH o.customer
+                        LEFT JOIN FETCH o.orderDetails od
+                        LEFT JOIN FETCH od.product
+                        WHERE o.orderId = :orderId
+                        """)
+        Optional<Eorder> findByIdWithDetails(@Param("orderId") Long orderId);
 
-    List<Eorder> findAll();
+        @Query("""
+                        SELECT DISTINCT o FROM Eorder o
+                        LEFT JOIN FETCH o.customer
+                        LEFT JOIN FETCH o.staff
+                        LEFT JOIN FETCH o.orderDetails od
+                        LEFT JOIN FETCH od.product
+                        """)
+        List<Eorder> findAll();
 
 }
 </file>
@@ -1498,6 +1950,19 @@ public interface ProductRepo extends JpaRepository<Product, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Product p WHERE p.prodId = :id")
     Optional<Product> findByProductIdWithLock(@Param("id") Long id);
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/repositories/RedisRepo.java">
+package com.java.spring_boot_practice.repositories;
+
+import java.util.Optional;
+
+import org.springframework.data.repository.CrudRepository;
+
+import com.java.spring_boot_practice.models.RedisToken;
+
+public interface RedisRepo extends CrudRepository<RedisToken, String> {
 }
 </file>
 
@@ -1543,19 +2008,34 @@ public interface UserRepo extends JpaRepository<User, Long> {
 <file path="src/main/java/com/java/spring_boot_practice/services/impl/AuthServiceImpl.java">
 package com.java.spring_boot_practice.services.impl;
 
+import java.text.ParseException;
+import java.util.Date;
+
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.java.spring_boot_practice.DTOs.JwtInfo;
+import com.java.spring_boot_practice.DTOs.TokenPayload;
 import com.java.spring_boot_practice.DTOs.requests.AuthRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.LogoutRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.RefreshTokenDTO;
 import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
 import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.AuthReponseDTO;
 import com.java.spring_boot_practice.exceptions.DuplicateResourceException;
+import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
 import com.java.spring_boot_practice.exceptions.UnauthorizedException;
 import com.java.spring_boot_practice.mappers.UserMapper;
+import com.java.spring_boot_practice.models.RedisToken;
 import com.java.spring_boot_practice.models.User;
+import com.java.spring_boot_practice.repositories.RedisRepo;
 import com.java.spring_boot_practice.repositories.UserRepo;
 import com.java.spring_boot_practice.services.AuthServices;
+import com.java.spring_boot_practice.services.JwtServices;
+import com.nimbusds.jwt.SignedJWT;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -1564,23 +2044,73 @@ public class AuthServiceImpl implements AuthServices {
     private final UserRepo userRepo;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
+    private final JwtServices jwtServices;
+    private final RedisRepo redisRepo;
 
     @Override
-    public UserResponseDTO login(AuthRequestDTO authRequestDTO) {
-        String errorMessage = "Invalid username or password";
-        UserResponseDTO userResponseDTO = null;
+    public AuthReponseDTO login(AuthRequestDTO authRequestDTO) {
+        String errorMessage = "Invalid username or password";// khai báo error message
         User user = userRepo.findByUserName(authRequestDTO.getUserName().trim())
-                .orElseThrow(() -> new UnauthorizedException(errorMessage));
-        if (!"ACTIVE".equalsIgnoreCase(user.getUserStatus())
-                && passwordEncoder.matches(authRequestDTO.getUserPassword(), user.getUserPasswordHash())) {
-            userResponseDTO = userMapper.toUserResponseDto(user);
-        } else {
+                .orElseThrow(() -> new UnauthorizedException(errorMessage));// lấy ra user tương ứng với username
+        /**
+         * Luồng hoạt động của login như sau: Lấy ra user bằng username->so sánh mật
+         * khẩu người dùng gửi thông qua request với mật khẩu đã hash lưu trong DB ->
+         * kiểm tra xem tài khoản còn hoạt động không -> tạo ra tokenPayload(Token,
+         * expiredTime) cho accessToken và refreshToken -> tính thời gian ttl(time to
+         * live) của refreshToken trong redis (lấy thời gian hết hạn trừ đi thời gian
+         * người dùng login) -> lưu refresh token vào white list trong redis để cấp lại
+         * access token sau này -> trả ra authResponseDTO gồm access và refresh token
+         */
+        if (!passwordEncoder.matches(authRequestDTO.getUserPassword(), user.getUserPasswordHash())) {
             throw new UnauthorizedException(errorMessage);
         }
-        return userResponseDTO;
+        if (!"ACTIVE".equalsIgnoreCase(user.getUserStatus())) {
+            throw new DisabledException("This account has been deactivated");
+        }
+        TokenPayload accessToken = jwtServices.generateToken(user, false);
+        TokenPayload refreshToken = jwtServices.generateToken(user, true);
+        Long refreshTokenExpiredTime = (refreshToken.getExpiredTime().getTime() - System.currentTimeMillis()) / 1000;
+        redisRepo.save(RedisToken.builder().jwtId(refreshToken.getJwtId()).ttl(refreshTokenExpiredTime).build());
+        return AuthReponseDTO.builder().accessToken(accessToken.getToken()).refreshToken(refreshToken.getToken())
+                .build();
+
     }
 
     @Override
+    public void logout(String accessToken, LogoutRequestDTO logoutRequestDTO) {
+        /**
+         * Luồng hoạt động hàm logout: nhận vào accessToken và logoutRequestDTO gồm
+         * refresh token -> parse access token ra để lấy id và thời gian hết hạn -> lấy
+         * ra refresh token từ request body -> lấy id của refresh token -> kiểm tra xem
+         * access token hết hạn chưa -> nếu chưa hết hạn, tính time to live của access
+         * token để lưu vào black list của redis -> lưu acccess token vào redis (chỉ lưu
+         * id của token) -> xoá refresh token ra khỏi redis
+         */
+        try {
+            JwtInfo accessJwtInfo = jwtServices.parseAndVerifyToken(accessToken);
+            String accessJwtId = accessJwtInfo.getJwtId();
+            Date accessTokenExpirationTime = accessJwtInfo.getExpiredTime();
+
+            JwtInfo refreshJwtInfo = jwtServices.parseToken(logoutRequestDTO.getRefreshToken());
+            String refreshJwtId = refreshJwtInfo.getJwtId();
+
+            redisRepo.deleteById(refreshJwtId); // xoa refreshToken ra khoi redis
+            if (accessTokenExpirationTime.before(new Date())) {
+                return;
+            }
+            Long ttl = (accessTokenExpirationTime.getTime() - System.currentTimeMillis()) / 1000;
+            RedisToken redisToken = RedisToken.builder().jwtId(accessJwtId).ttl(ttl).build();
+            if (accessTokenExpirationTime.after(new Date())) {
+                redisRepo.save(redisToken);// them accessToken vao blacklist cua redis
+            }
+        } catch (ParseException e) {
+            // TODO: handle exception
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    @Transactional
     public UserResponseDTO register(UserRequestDTO userRequestDTO) {
         String getCleanUserName = userRequestDTO.getUserName().trim();
         String getCleanEmail = userRequestDTO.getEmail().trim().toLowerCase();
@@ -1600,6 +2130,31 @@ public class AuthServiceImpl implements AuthServices {
 
         userRepo.save(registerdUser);
         return userMapper.toUserResponseDto(registerdUser);
+    }
+
+    @Override
+    public AuthReponseDTO refreshToken(RefreshTokenDTO refreshTokenDTO) {
+        /**
+         * Luồng hoạt động của hàm refresh token tạo ra
+         * jwtInfo(jwtId,username,expiredtime) sau khi đã parse và verify token ->tìm
+         * user với username -> kiểm tra xem tài khoản còn hoạt động không -> kiểm tra
+         * xem refresh token còn trong whitelist của redis không -> nếu có thì tạo ra
+         * access token mới rồi trả ra access token mới cùng refresh token cũ
+         */
+        JwtInfo jwtInfo = jwtServices.parseAndVerifyToken(refreshTokenDTO.getRefreshToken());
+        String userName = jwtInfo.getUserName();
+        User user = userRepo.findByUserName(userName)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
+        if (!"ACTIVE".equalsIgnoreCase(user.getUserStatus())) {
+            throw new DisabledException("This account has been deactived");
+        }
+        if (redisRepo.findById(jwtInfo.getJwtId()).isEmpty()) {
+            throw new ResourceNotFoundException("Invalid Token");
+        }
+        TokenPayload newAccesToken = jwtServices.generateToken(user, false);
+
+        return AuthReponseDTO.builder().accessToken(newAccesToken.getToken())
+                .refreshToken(refreshTokenDTO.getRefreshToken()).build();
     }
 
 }
@@ -1631,6 +2186,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.stereotype.Service;
 
@@ -1644,8 +2200,9 @@ public class OrderServiceImpl implements OrderServices {
     private final OrderMapper orderMapper;
 
     @Override
-    public Eorder getOrderById(Long id) {
-        return orderRepo.findByIdWithDetails(id).orElseThrow(() -> new RuntimeException("Khong tim thay order"));
+    public OrderResponseDTO getOrderById(Long id) {
+        return orderMapper.toOrderResponseDTO(
+                orderRepo.findByIdWithDetails(id).orElseThrow(() -> new RuntimeException("Khong tim thay order")));
     }
 
     @Override
@@ -1660,7 +2217,7 @@ public class OrderServiceImpl implements OrderServices {
         order.setAddressOrder(customer.getCustomerAddress());
         order.setOrderDate(LocalDate.now());
 
-        Map<Long, Integer> mergedItems = new LinkedHashMap<>();
+        Map<Long, Integer> mergedItems = new TreeMap<>();
         for (OrderItemRequestDTO item : orderRequestDTO.getItems()) {
             mergedItems.merge(item.getProductId(), item.getQuantity(), Integer::sum);
 
@@ -1680,9 +2237,9 @@ public class OrderServiceImpl implements OrderServices {
             OrderDetail detail = OrderDetail.builder().product(product).quantity(quantity).unitPrice(product.getPrice())
                     .build();
             order.addOrderDetail(detail);
-            order.setStaff(staffRepo.findByStaffCode(orderRequestDTO.getStaffCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien")));
         }
+        order.setStaff(staffRepo.findByStaffCode(orderRequestDTO.getStaffCode())
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien")));
         Eorder savedOrder = orderRepo.save(order);
         return orderMapper.toOrderResponseDTO(savedOrder);
     }
@@ -1698,6 +2255,7 @@ public class OrderServiceImpl implements OrderServices {
 <file path="src/main/java/com/java/spring_boot_practice/services/impl/StaffServiceImpl.java">
 package com.java.spring_boot_practice.services.impl;
 
+import com.java.spring_boot_practice.repositories.UserRepo;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -1720,6 +2278,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @RequiredArgsConstructor
 public class StaffServiceImpl implements StaffServices {
+    private final UserRepo userRepo;
     private final DepartmentRepo departmentRepo;
     private final StaffRepo staffRepo;
     private final StaffMapper staffMapper;
@@ -1734,10 +2293,10 @@ public class StaffServiceImpl implements StaffServices {
         StaffResponseDTO staffResponseDTO = null;
         Staff staff = staffRepo.findByStaffCode(code)
                 .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien " + code));
-        if (staff.getIsActive()) {
+        if (Boolean.TRUE.equals(staff.getIsActive())) {
             staffResponseDTO = staffMapper.toStaffResponseDTO(staff);
         } else {
-            log.warn("Nhan vien khong con hoat dong");
+            throw new ResourceNotFoundException("Staff not found");
         }
         return staffResponseDTO;
 
@@ -1746,6 +2305,8 @@ public class StaffServiceImpl implements StaffServices {
     @Override
     @Transactional
     public StaffResponseDTO createStaff(StaffRequestDTO staffRequestDto) {
+        userRepo.findById(staffRequestDto.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("User Not Found!"));
         Staff staffRequest = staffMapper.toStaff(staffRequestDto);
         Department department = departmentRepo.findByDepartmentId(staffRequestDto.getDepartmentId()).orElseThrow(
                 () -> new ResourceNotFoundException("Khong tim thay phong ban" + staffRequestDto.getDepartmentId()));
@@ -1788,10 +2349,12 @@ package com.java.spring_boot_practice.services.impl;
 
 import java.util.List;
 
+import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties.Apiversion.Use;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.manager.AdminUserCreateRequestDTO;
 import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
 import com.java.spring_boot_practice.mappers.UserMapper;
 import com.java.spring_boot_practice.models.User;
@@ -1820,9 +2383,20 @@ public class UserServiceImpl implements UserServices {
     }
 
     @Override
+    public User createUserForAdmin(AdminUserCreateRequestDTO adminUserCreateRequestDTO) {
+        // TODO Auto-generated method stub
+        User createdUser = userMapper.toUserForAdmin(adminUserCreateRequestDTO);
+        createdUser.setEmail(adminUserCreateRequestDTO.getEmail().trim().toLowerCase());
+        String hashedPassword = passwordEncoder.encode(adminUserCreateRequestDTO.getUserPassword());
+        createdUser.setUserPasswordHash(hashedPassword);
+        createdUser.setUserRole(adminUserCreateRequestDTO.getUserRole().toUpperCase());
+        userRepo.save(createdUser);
+        return createdUser;
+    }
+
+    @Override
     public List<UserResponseDTO> getAllUsers() {
-        List<UserResponseDTO> listUserDTO = userRepo.findAll().stream().map(userMapper::toUserResponseDto).toList();
-        return listUserDTO;
+        return userRepo.findAll().stream().map(userMapper::toUserResponseDto).toList();
     }
 
 }
@@ -1832,15 +2406,21 @@ public class UserServiceImpl implements UserServices {
 package com.java.spring_boot_practice.services;
 
 import com.java.spring_boot_practice.DTOs.requests.AuthRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.LogoutRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.RefreshTokenDTO;
 import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
 import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.AuthReponseDTO;
 
 public interface AuthServices {
 
-    UserResponseDTO login(AuthRequestDTO authRequestDTO);
+    AuthReponseDTO login(AuthRequestDTO authRequestDTO);
 
     UserResponseDTO register(UserRequestDTO userRequestDTO);
 
+    void logout(String accessToken, LogoutRequestDTO logoutRequestDTO);
+
+    AuthReponseDTO refreshToken(RefreshTokenDTO refreshTokenDTO);
 }
 </file>
 
@@ -1849,6 +2429,137 @@ package com.java.spring_boot_practice.services;
 
 public class DepartmentServices {
 
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/JwtServices.java">
+package com.java.spring_boot_practice.services;
+
+import java.text.ParseException;
+import java.time.Duration;
+import java.util.Date;
+import java.util.Optional;
+import java.util.UUID;
+
+import javax.management.relation.Role;
+
+import org.springframework.stereotype.Service;
+
+import com.java.spring_boot_practice.DTOs.JwtInfo;
+import com.java.spring_boot_practice.DTOs.TokenPayload;
+import com.java.spring_boot_practice.exceptions.UnauthorizedException;
+import com.java.spring_boot_practice.models.RedisToken;
+import com.java.spring_boot_practice.models.User;
+import com.java.spring_boot_practice.repositories.RedisRepo;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jose.Payload;
+import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jose.crypto.MACVerifier;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jwt.JwtException;
+
+@Service
+@RequiredArgsConstructor
+public class JwtServices {
+    private final RedisRepo redisRepo;
+    @Value("${jwt.secret-key}")
+    private String secretKey;
+
+    public TokenPayload generateToken(User user, Boolean isRefresh) {
+        Date issueTime = new Date();
+        Date expiredTime;
+        String jwtId;
+        JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS512);
+
+        if (isRefresh) {
+            Long refreshDuration = Duration.ofDays(7).toSeconds();
+            Date refreshExpiredTime = Date.from(issueTime.toInstant().plusSeconds(refreshDuration));
+            jwtId = "tl:" + UUID.randomUUID().toString();
+
+            expiredTime = refreshExpiredTime;
+        } else {
+            Long accessDuration = Duration.ofMinutes(5).toSeconds();
+            Date accessExpiredTime = Date.from(issueTime.toInstant().plusSeconds(accessDuration));
+            jwtId = "bl:" + UUID.randomUUID().toString();
+
+            expiredTime = accessExpiredTime;
+        }
+
+        JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder().subject(user.getUserName().toString()).jwtID(jwtId)
+                .issueTime(issueTime).expirationTime(expiredTime).claim("type", isRefresh ? "REFRESH" : "ACCESS")
+                .claim("role", user.getUserRole().toUpperCase()).build();
+        Payload payload = new Payload(jwtClaimsSet.toJSONObject());
+
+        JWSObject jwsObject = new JWSObject(jwsHeader, payload);
+        try {
+            jwsObject.sign(new MACSigner(secretKey));
+        } catch (JOSEException e) {
+            throw new RuntimeException(e);
+        }
+        return TokenPayload.builder().token(jwsObject.serialize()).expiredTime(expiredTime).jwtId(jwtId).build();
+    }
+
+    public boolean verifyAccessToken(String token) {
+        try {
+            SignedJWT signedJWT = SignedJWT.parse(token);
+            Date expirationTime = signedJWT.getJWTClaimsSet().getExpirationTime();
+            String signedJWTId = signedJWT.getJWTClaimsSet().getJWTID();
+            String jwtType = signedJWT.getJWTClaimsSet().getClaimAsString("type");
+            Optional<RedisToken> redisToken = redisRepo.findById(signedJWTId);
+
+            // Kiểm tra xem access tokne đã hết hạn chưa hoặc đã tồn tại trong black list
+            // chưa hay có phải Refresh Token không
+            if (jwtType == "REFRESH" || expirationTime.before(new Date()) || redisToken.isPresent()) {
+                return false;
+            }
+            return signedJWT.verify(new MACVerifier(secretKey));
+
+        } catch (ParseException | JOSEException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public JwtInfo parseToken(String token) throws ParseException {
+        SignedJWT signedJWT = SignedJWT.parse(token);
+        String jwtId = signedJWT.getJWTClaimsSet().getJWTID();
+        String jwtType = signedJWT.getJWTClaimsSet().getClaimAsString("type");
+        Date issueTime = signedJWT.getJWTClaimsSet().getIssueTime();
+        Date expiredTime = signedJWT.getJWTClaimsSet().getExpirationTime();
+
+        return JwtInfo.builder().jwtId(jwtId).type(jwtType).issueTime(issueTime).expiredTime(expiredTime).build();
+    }
+
+    public JwtInfo parseAndVerifyToken(String token) {
+        try {
+            SignedJWT signedJWT = SignedJWT.parse(token);
+            String jwtId = signedJWT.getJWTClaimsSet().getJWTID();
+            String userName = signedJWT.getJWTClaimsSet().getSubject();
+            Date issueTime = signedJWT.getJWTClaimsSet().getIssueTime();
+            Date expiredTime = signedJWT.getJWTClaimsSet().getExpirationTime();
+            String jwtType = signedJWT.getJWTClaimsSet().getClaimAsString("type");
+
+            if (expiredTime.before(new Date()) || !signedJWT.verify(new MACVerifier(secretKey))) {
+                throw new JwtException("Invalid or expired token");
+            }
+            if (jwtType == "ACCESS") {
+                throw new JwtException("Invalid token");
+            }
+            return JwtInfo.builder().type(jwtType).jwtId(jwtId).userName(userName).expiredTime(expiredTime)
+                    .issueTime(issueTime).build();
+        } catch (JOSEException | ParseException e) {
+            // TODO: handle exception
+            throw new RuntimeException(e);
+        }
+
+    }
 }
 </file>
 
@@ -1862,7 +2573,7 @@ import com.java.spring_boot_practice.DTOs.responses.OrderResponseDTO;
 import com.java.spring_boot_practice.models.Eorder;
 
 public interface OrderServices {
-    Eorder getOrderById(Long orderId);
+    OrderResponseDTO getOrderById(Long orderId);
 
     OrderResponseDTO placeOrder(OrderRequestDTO orderRequestDTO);
 
@@ -1898,10 +2609,14 @@ package com.java.spring_boot_practice.services;
 import java.util.List;
 
 import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.manager.AdminUserCreateRequestDTO;
 import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.models.User;
 
 public interface UserServices {
     UserResponseDTO createUser(UserRequestDTO userRequestDto);
+
+    User createUserForAdmin(AdminUserCreateRequestDTO adminUserCreateRequestDTO);
 
     List<UserResponseDTO> getAllUsers();
 }
@@ -1923,15 +2638,33 @@ public class SpringBootPracticeApplication {
 }
 </file>
 
-<file path="src/main/resources/application.properties">
-spring.application.name=spring_boot_practice
-server.port=8000
-spring.datasource.url=jdbc:postgresql://localhost:5432/e_com_mini
-spring.datasource.password=Minh020099#
-spring.datasource.username=postgres
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
-spring.jpa.hibernate.ddl-auto=none
+<file path="src/main/resources/application.yaml">
+server:
+  port: 8000
+
+spring:
+  application:
+    name: spring_boot_practice
+  config:
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: ${DB_URL}
+    username: postgres
+    password: ${DB_PASSWORD}
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+jwt:
+  secret-key: m9Kp4vQx8Lz2wRn7tYc3bFh6jGd0sAe5uWi1oPq8nVb4cXz9kLj2hGf7dSa3Xm9T
+
+data:
+  redis:
+    host: localhost
+    port: 6379
 </file>
 
 <file path="src/test/java/com/java/spring_boot_practice/SpringBootPracticeApplicationTests.java">
@@ -1997,6 +2730,10 @@ class SpringBootPracticeApplicationTests {
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
@@ -2025,12 +2762,6 @@ class SpringBootPracticeApplicationTests {
             <optional>true</optional>
         </dependency>
 
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc</artifactId>
-        </dependency>
-
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
@@ -2040,6 +2771,10 @@ class SpringBootPracticeApplicationTests {
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
 
     </dependencies>

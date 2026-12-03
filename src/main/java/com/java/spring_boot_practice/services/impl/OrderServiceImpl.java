@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.stereotype.Service;
 
@@ -36,8 +37,9 @@ public class OrderServiceImpl implements OrderServices {
     private final OrderMapper orderMapper;
 
     @Override
-    public Eorder getOrderById(Long id) {
-        return orderRepo.findByIdWithDetails(id).orElseThrow(() -> new RuntimeException("Khong tim thay order"));
+    public OrderResponseDTO getOrderById(Long id) {
+        return orderMapper.toOrderResponseDTO(
+                orderRepo.findByIdWithDetails(id).orElseThrow(() -> new RuntimeException("Khong tim thay order")));
     }
 
     @Override
@@ -52,7 +54,7 @@ public class OrderServiceImpl implements OrderServices {
         order.setAddressOrder(customer.getCustomerAddress());
         order.setOrderDate(LocalDate.now());
 
-        Map<Long, Integer> mergedItems = new LinkedHashMap<>();
+        Map<Long, Integer> mergedItems = new TreeMap<>();
         for (OrderItemRequestDTO item : orderRequestDTO.getItems()) {
             mergedItems.merge(item.getProductId(), item.getQuantity(), Integer::sum);
 
@@ -72,9 +74,9 @@ public class OrderServiceImpl implements OrderServices {
             OrderDetail detail = OrderDetail.builder().product(product).quantity(quantity).unitPrice(product.getPrice())
                     .build();
             order.addOrderDetail(detail);
-            order.setStaff(staffRepo.findByStaffCode(orderRequestDTO.getStaffCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien")));
         }
+        order.setStaff(staffRepo.findByStaffCode(orderRequestDTO.getStaffCode())
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien")));
         Eorder savedOrder = orderRepo.save(order);
         return orderMapper.toOrderResponseDTO(savedOrder);
     }

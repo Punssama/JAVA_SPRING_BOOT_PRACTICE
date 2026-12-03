@@ -39,7 +39,7 @@ public class Shipment {
 
     @Enumerated(EnumType.STRING)
     private InnerShipment status;
-    private LocalDateTime deliverdAt;
+    private LocalDateTime deliveredAt;
     private LocalDateTime ShippedAt;
     private String description;
 }

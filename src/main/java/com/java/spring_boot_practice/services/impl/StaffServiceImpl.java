@@ -1,5 +1,6 @@
 package com.java.spring_boot_practice.services.impl;
 
+import com.java.spring_boot_practice.repositories.UserRepo;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @RequiredArgsConstructor
 public class StaffServiceImpl implements StaffServices {
+    private final UserRepo userRepo;
     private final DepartmentRepo departmentRepo;
     private final StaffRepo staffRepo;
     private final StaffMapper staffMapper;
@@ -36,10 +38,10 @@ public class StaffServiceImpl implements StaffServices {
         StaffResponseDTO staffResponseDTO = null;
         Staff staff = staffRepo.findByStaffCode(code)
                 .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien " + code));
-        if (staff.getIsActive()) {
+        if (Boolean.TRUE.equals(staff.getIsActive())) {
             staffResponseDTO = staffMapper.toStaffResponseDTO(staff);
         } else {
-            log.warn("Nhan vien khong con hoat dong");
+            throw new ResourceNotFoundException("Staff not found");
         }
         return staffResponseDTO;
 
@@ -48,6 +50,8 @@ public class StaffServiceImpl implements StaffServices {
     @Override
     @Transactional
     public StaffResponseDTO createStaff(StaffRequestDTO staffRequestDto) {
+        userRepo.findById(staffRequestDto.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("User Not Found!"));
         Staff staffRequest = staffMapper.toStaff(staffRequestDto);
         Department department = departmentRepo.findByDepartmentId(staffRequestDto.getDepartmentId()).orElseThrow(
                 () -> new ResourceNotFoundException("Khong tim thay phong ban" + staffRequestDto.getDepartmentId()));

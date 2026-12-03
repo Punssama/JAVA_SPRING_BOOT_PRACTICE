@@ -1,5 +1,7 @@
 package com.java.spring_boot_practice.models;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -34,6 +36,6 @@ public class PurchaseDetail {
     @MapsId("prodId")
     private Product product;
     private int quantity;
-    private double price;
+    private BigDecimal price;
 
 }

@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @RequestMapping("/api/v1/user")
 @RequiredArgsConstructor
 public class UserController {
-    UserServices userServices;
+    private final UserServices userServices;
 
     @PostMapping()
     public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO userRequestDTO) {

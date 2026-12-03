@@ -3,9 +3,12 @@ package com.java.spring_boot_practice.exceptions;
 import java.time.LocalDateTime;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.HttpClientErrorException.Forbidden;
 
 import com.java.spring_boot_practice.DTOs.ErrorResponse;
 
@@ -74,6 +77,18 @@ public class GlobalExceptionHandler {
                                 .status(HttpStatus.UNAUTHORIZED.value()).message(message).path(request.getRequestURI())
                                 .build();
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+
+        }
+
+        @ExceptionHandler(AuthorizationDeniedException.class)
+        public ResponseEntity<ErrorResponse> handleForbidden(AuthorizationDeniedException ex,
+                        HttpServletRequest request) {
+                String message = (ex.getMessage() != null && !ex.getMessage().isBlank() ? ex.getMessage()
+                                : "Forbidden");
+                ErrorResponse error = ErrorResponse.builder().timestamp(LocalDateTime.now())
+                                .status(HttpStatus.FORBIDDEN.value()).message(message).path(request.getRequestURI())
+                                .build();
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
 
         }
 
