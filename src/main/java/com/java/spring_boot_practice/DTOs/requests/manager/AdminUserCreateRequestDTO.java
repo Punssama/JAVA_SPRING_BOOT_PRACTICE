@@ -16,5 +16,4 @@ public class AdminUserCreateRequestDTO {
     private String email;
     @NotBlank
     private String userRole;
-
 }

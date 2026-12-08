@@ -25,6 +25,6 @@ public class Customer {
     private User user;
     private String customerName;
     private String customerAddress;
-    private Boolean isActive;
+    private Boolean isActive = true;
 
 }

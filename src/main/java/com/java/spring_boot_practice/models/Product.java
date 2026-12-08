@@ -30,6 +30,6 @@ public class Product {
     private String prodName;
     private int stock;
     private BigDecimal price;
-    private Boolean isActive;
+    private Boolean isActive = true;
 
 }

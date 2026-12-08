@@ -3,14 +3,14 @@ package com.java.spring_boot_practice.services;
 import java.text.ParseException;
 import java.time.Duration;
 import java.util.Date;
-import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.java.spring_boot_practice.DTOs.JwtInfo;
 import com.java.spring_boot_practice.DTOs.TokenPayload;
-import com.java.spring_boot_practice.models.RedisToken;
+import com.java.spring_boot_practice.exceptions.UnauthorizedException;
 import com.java.spring_boot_practice.models.User;
 import com.java.spring_boot_practice.repositories.RedisRepo;
 import com.nimbusds.jose.JOSEException;
@@ -25,101 +25,81 @@ import com.nimbusds.jwt.SignedJWT;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.oauth2.jwt.JwtException;
-
 @Service
 @RequiredArgsConstructor
 public class JwtServices {
     private final RedisRepo redisRepo;
+
     @Value("${jwt.secret-key}")
     private String secretKey;
 
     public TokenPayload generateToken(User user, Boolean isRefresh) {
         Date issueTime = new Date();
-        Date expiredTime;
-        String jwtId;
-        JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS512);
+        long durationSeconds = Boolean.TRUE.equals(isRefresh) ? Duration.ofMinutes(10).toSeconds()
+                : Duration.ofMinutes(5).toSeconds();
+        Date expiredTime = Date.from(issueTime.toInstant().plusSeconds(durationSeconds));
+        String jwtId = (Boolean.TRUE.equals(isRefresh) ? "rt:" : "at:") + UUID.randomUUID();
 
-        if (isRefresh) {
-            Long refreshDuration = Duration.ofDays(7).toSeconds();
-            Date refreshExpiredTime = Date.from(issueTime.toInstant().plusSeconds(refreshDuration));
-            jwtId = "tl:" + UUID.randomUUID().toString();
-
-            expiredTime = refreshExpiredTime;
-        } else {
-            Long accessDuration = Duration.ofMinutes(5).toSeconds();
-            Date accessExpiredTime = Date.from(issueTime.toInstant().plusSeconds(accessDuration));
-            jwtId = "bl:" + UUID.randomUUID().toString();
-
-            expiredTime = accessExpiredTime;
-        }
-
-        JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder().subject(user.getUserName().toString()).jwtID(jwtId)
-                .issueTime(issueTime).expirationTime(expiredTime).claim("type", isRefresh ? "REFRESH" : "ACCESS")
+        JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder().subject(user.getUserName()).jwtID(jwtId)
+                .issueTime(issueTime).expirationTime(expiredTime)
+                .claim("type", Boolean.TRUE.equals(isRefresh) ? "REFRESH" : "ACCESS")
                 .claim("role", user.getUserRole().toUpperCase()).build();
-        Payload payload = new Payload(jwtClaimsSet.toJSONObject());
 
-        JWSObject jwsObject = new JWSObject(jwsHeader, payload);
+        JWSObject jwsObject = new JWSObject(new JWSHeader(JWSAlgorithm.HS512),
+                new Payload(jwtClaimsSet.toJSONObject()));
         try {
             jwsObject.sign(new MACSigner(secretKey));
         } catch (JOSEException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to sign JWT", e);
         }
+
         return TokenPayload.builder().token(jwsObject.serialize()).expiredTime(expiredTime).jwtId(jwtId).build();
     }
 
     public boolean verifyAccessToken(String token) {
         try {
             SignedJWT signedJWT = SignedJWT.parse(token);
-            Date expirationTime = signedJWT.getJWTClaimsSet().getExpirationTime();
-            String signedJWTId = signedJWT.getJWTClaimsSet().getJWTID();
-            String jwtType = signedJWT.getJWTClaimsSet().getClaimAsString("type");
-            Optional<RedisToken> redisToken = redisRepo.findById(signedJWTId);
-
-            // Kiểm tra xem access tokne đã hết hạn chưa hoặc đã tồn tại trong black list
-            // chưa hay có phải Refresh Token không
-            if ("REFRESH".equals(jwtType) || expirationTime.before(new Date()) || redisToken.isPresent()) {
+            if (!signedJWT.verify(new MACVerifier(secretKey))) {
                 return false;
             }
-            return signedJWT.verify(new MACVerifier(secretKey));
+            JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
+            Date expirationTime = claims.getExpirationTime();
+            String jwtId = claims.getJWTID();
+            String jwtType = claims.getClaimAsString("type");
 
+            if (!"ACCESS".equals(jwtType) || expirationTime == null || expirationTime.before(new Date())
+                    || jwtId == null) {
+                return false;
+            }
+            return redisRepo.findById(jwtId).isEmpty();
         } catch (ParseException | JOSEException e) {
-            throw new RuntimeException(e);
+            return false;
         }
     }
 
-    public JwtInfo parseToken(String token) throws ParseException {
-        SignedJWT signedJWT = SignedJWT.parse(token);
-        String jwtId = signedJWT.getJWTClaimsSet().getJWTID();
-        String jwtType = signedJWT.getJWTClaimsSet().getClaimAsString("type");
-        Date issueTime = signedJWT.getJWTClaimsSet().getIssueTime();
-        Date expiredTime = signedJWT.getJWTClaimsSet().getExpirationTime();
-
-        return JwtInfo.builder().jwtId(jwtId).type(jwtType).issueTime(issueTime).expiredTime(expiredTime).build();
-    }
-
-    public JwtInfo parseAndVerifyToken(String token) {
+    public JwtInfo parseAndVerifySignatureAllowExpired(String token, String expectedType) {
         try {
             SignedJWT signedJWT = SignedJWT.parse(token);
-            String jwtId = signedJWT.getJWTClaimsSet().getJWTID();
-            String userName = signedJWT.getJWTClaimsSet().getSubject();
-            Date issueTime = signedJWT.getJWTClaimsSet().getIssueTime();
-            Date expiredTime = signedJWT.getJWTClaimsSet().getExpirationTime();
-            String jwtType = signedJWT.getJWTClaimsSet().getClaimAsString("type");
-
-            if (expiredTime.before(new Date()) || !signedJWT.verify(new MACVerifier(secretKey))) {
-                throw new JwtException("Invalid or expired token");
+            if (!signedJWT.verify(new MACVerifier(secretKey))) {
+                throw new UnauthorizedException("Invalid token signature");
             }
-            if ("ACCESS".equals(jwtType)) {
-                throw new JwtException("Invalid token");
+            JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
+            String jwtType = claims.getClaimAsString("type");
+            if (!expectedType.equals(jwtType)) {
+                throw new UnauthorizedException("Invalid token type");
             }
-            return JwtInfo.builder().type(jwtType).jwtId(jwtId).userName(userName).expiredTime(expiredTime)
-                    .issueTime(issueTime).build();
-        } catch (JOSEException | ParseException e) {
-            // TODO: handle exception
-            throw new RuntimeException(e);
+            return JwtInfo.builder().jwtId(claims.getJWTID()).type(jwtType).userName(claims.getSubject())
+                    .issueTime(claims.getIssueTime()).expiredTime(claims.getExpirationTime()).build();
+        } catch (ParseException | JOSEException e) {
+            throw new UnauthorizedException("Malformed token");
         }
+    }
 
+    public JwtInfo parseAndVerifyRefreshToken(String token) {
+        JwtInfo jwtInfo = parseAndVerifySignatureAllowExpired(token, "REFRESH");
+        if (jwtInfo.getExpiredTime() == null || jwtInfo.getExpiredTime().before(new Date())) {
+            throw new UnauthorizedException("Refresh token expired");
+        }
+        return jwtInfo;
     }
 }

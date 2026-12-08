@@ -20,6 +20,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
@@ -53,6 +54,13 @@ public class StaffController {
     @PreAuthorize("hasAuthority('staff:update')")
     public ResponseEntity patchStaff(@PathVariable String code, @RequestBody StaffRequestDTO request) {
         staffService.patchStaff(code, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{code}")
+    @PreAuthorize("hasAuthority('staff:update')")
+    public ResponseEntity updateStaff(@PathVariable String code, @RequestBody StaffRequestDTO request) {
+        staffService.updateStaff(code, request);
         return ResponseEntity.noContent().build();
     }
 

@@ -16,4 +16,6 @@ public interface StaffServices {
 
     void patchStaff(String staffCode, StaffRequestDTO staffRequestDto);
 
+    void updateStaff(String staffCode, StaffRequestDTO staffRequestDto);
+
 }

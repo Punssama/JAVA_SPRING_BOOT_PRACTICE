@@ -37,14 +37,14 @@ Tài liệu gom toàn bộ các hạng mục còn thiếu của dự án `spring
   - `OrderController`: đổi `hasAuthority('USER')` ở `getAllOrders()` sang `hasAuthority('order:read')`; bổ sung `@PreAuthorize` cho `getOrderById` và `placeOrder`.
   - `AdminController` & `UserController`: bổ sung `@PreAuthorize("hasRole('ADMIN')")` (hoặc theo `user:*`).
   - Sửa `AdminController.createUser()` trả về `UserResponseDTO` thay vì trả thẳng Entity `User` (đang làm lộ `userPasswordHash`).
-- [ ] **Bổ sung handler trong `GlobalExceptionHandler.java`:**
+- [x] **Bổ sung handler trong `GlobalExceptionHandler.java`:** ✅ 2026-12-03
   - Thêm `@ExceptionHandler(AccessDeniedException.class)` trả về `403 Forbidden`.
   - Thêm `@ExceptionHandler(DisabledException.class)` trả về `403 Forbidden`.
   - Thêm `@ExceptionHandler(GeneralException.class)` trả về `400 Bad Request` (cho lỗi hết tồn kho).
 - [x] **Sửa so sánh chuỗi trong `JwtServices.java`:** ✅ 2026-12-03
   - Đổi `jwtType == "REFRESH"` và `jwtType == "ACCESS"` sang `"REFRESH".equals(jwtType)` và `"ACCESS".equals(jwtType)`.
   - Tách rõ hàm verify cho `logout()` (kiểm tra chữ ký, đúng `type`, không ném lỗi khi Access Token đã hết hạn) để không chặn nhầm khi gọi logout.
-- [ ] **Bảo mật `jwt.secret-key`:**
+- [x] **Bảo mật `jwt.secret-key`:** ✅ 2026-12-03
   - Đưa secret key từ `application.yaml` ra file `.env` dưới dạng `${JWT_SECRET_KEY}`.
   - Kiểm tra chắc chắn `.gitignore` đã chặn `.env`.
 
@@ -52,18 +52,18 @@ Tài liệu gom toàn bộ các hạng mục còn thiếu của dự án `spring
 
 ## P1: Hoàn thiện phần bắt buộc của Bài tập lớn Giai đoạn 2
 
-- [ ] **CRUD cho `Product` (Sản phẩm):**
+- [x] **CRUD cho `Product` (Sản phẩm):** ✅ 2026-12-06
   - Tạo `ProductRequestDTO` (có `@NotBlank`, `@Positive` cho giá, `@Min(0)` cho tồn kho) và `ProductResponseDTO`.
   - Tạo `ProductMapper`, `ProductServices`, `ProductServiceImpl`, `ProductController`.
   - Bổ sung nhóm quyền `PRODUCT_READ`, `PRODUCT_CREATE`, `PRODUCT_UPDATE`, `PRODUCT_DELETE` vào `Permission` và gán cho các `Role` phù hợp.
-- [ ] **CRUD cho `Customer` (Khách hàng):**
+- [x] **CRUD cho `Customer` (Khách hàng):** ✅ 2026-12-08
   - Tạo `CustomerRequestDTO`, `CustomerResponseDTO`, `CustomerMapper`, `CustomerServices`, `CustomerServiceImpl`, `CustomerController`.
   - Bổ sung phân quyền cho nhóm API khách hàng.
 - [ ] **Phân trang & Sắp xếp (Paging & Sorting — Tuần 8):**
   - Nâng cấp `GET /api/v1/product`, `GET /api/v1/order`, `GET /api/v1/staff` nhận `Pageable` (`?page=0&size=10&sort=price,desc`).
   - Trả về `Page<...>` hoặc tạo `PageResponseDTO<T>` gọn gồm `content`, `pageNumber`, `pageSize`, `totalElements`, `totalPages`.
   - Viết thêm 1 method/endpoint mẫu dùng **custom paging bằng `LIMIT`/`OFFSET`** để bao trọn lý thuyết Tuần 8.
-- [ ] **Hoàn thiện Swagger UI (Tuần 8):**
+- [x] **Hoàn thiện Swagger UI (Tuần 8):** ✅ 2026-12-08
   - Mở thêm `"/v3/api-docs/**"`, `"/swagger-ui.html"` trong `SecurityConfig.java` để Swagger tải được JSON spec mà không dính `401`.
   - Tạo `OpenApiConfig` cấu hình `SecurityScheme` kiểu `HTTP Bearer JWT` để nhập Access Token ngay trên giao diện Swagger UI.
 - [ ] **Custom Validator (Tuần 7):**

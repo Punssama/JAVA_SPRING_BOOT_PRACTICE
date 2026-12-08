@@ -34,7 +34,7 @@ public class Staff {
     private Long managerId;
 
     private String staffName;
-    private Boolean isActive;
+    private Boolean isActive = true;
 
     // public Staff() {
     // };

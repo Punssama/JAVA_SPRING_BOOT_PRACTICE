@@ -9,6 +9,8 @@ import java.util.Optional;
 public interface UserRepo extends JpaRepository<User, Long> {
     List<User> findAll();
 
+    Optional<User> findByUserId(Long userId);
+
     Optional<User> findByUserName(String userName);
 
     Optional<User> findByEmail(String email);

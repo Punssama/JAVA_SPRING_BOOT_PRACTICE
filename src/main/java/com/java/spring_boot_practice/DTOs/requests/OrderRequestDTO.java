@@ -13,9 +13,9 @@ public class OrderRequestDTO {
     @NotNull(message = "Customer ID must not be null")
     private Long customerId;
 
-    @NotEmpty(message = "Order items must be be empty")
+    @NotEmpty(message = "Order items must not be empty")
     @Valid
     private List<OrderItemRequestDTO> items = new ArrayList<>();
-    private String staffCode;
 
+    private String staffCode;
 }
