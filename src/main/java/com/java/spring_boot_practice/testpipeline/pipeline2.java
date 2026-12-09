@@ -1,0 +1,14 @@
+package com.java.spring_boot_practice.testpipeline;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class pipeline2 {
+    private String name;
+
+    public pipeline2(String name) {
+        this.name = name;
+    }
+}
