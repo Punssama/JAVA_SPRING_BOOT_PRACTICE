@@ -17,17 +17,30 @@ jobs:
       triage_route: ${{ steps.triage.outputs.triage_route }}
 
     steps:
-      - name: Checkout Java repository (full history)
+      - name: Checkout base repository (full history)
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      - name: Fetch Pull Request head commit
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch origin "pull/${PR_NUMBER}/head:pr-head"
+
       - name: Run Pre-CI QualityGate container
         id: triage
+        env:
+          REPO_NAME: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: origin/${{ github.base_ref }}
         run: |
           docker run --rm \
             -v "${{ github.workspace }}:/workspace" \
             -v "${{ runner.temp }}:/out" \
+            -e REPO_NAME \
+            -e PR_NUMBER \
+            -e BASE_REF \
             -e GITHUB_OUTPUT="/out/gh_output.txt" \
             -e GITHUB_STEP_SUMMARY="/out/gh_summary.md" \
             punssama/pre-ci-quality-gate:latest \
@@ -40,10 +53,10 @@ jobs:
               done
               python -m scripts.ci_gate_runner \
                 --repo-path /workspace \
-                --repo-name "${{ github.repository }}" \
-                --pr-number "${{ github.event.pull_request.number }}" \
-                --base-ref "origin/${{ github.base_ref }}" \
-                --head-ref "${{ github.event.pull_request.head.sha }}" \
+                --repo-name "$REPO_NAME" \
+                --pr-number "$PR_NUMBER" \
+                --base-ref "$BASE_REF" \
+                --head-ref "pr-head" \
                 --api-url "http://127.0.0.1:8000" \
                 --report-out "/out/triage_report.json"
             '
@@ -51,18 +64,24 @@ jobs:
           cat "${{ runner.temp }}/gh_summary.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Post Triage Report on Pull Request
-        if: always() && hashFiles(format('{0}/triage_report.json', runner.temp)) != ''
+        if: always()
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            const report = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/triage_report.json`, 'utf8'));
+            const reportPath = `${process.env.RUNNER_TEMP}/triage_report.json`;
+            if (!fs.existsSync(reportPath)) {
+              core.warning('Không tìm thấy triage_report.json');
+              return;
+            }
+            const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
               body: report.markdown_summary
             });
+
   java-build:
     name: Stage 2 - Maven / Gradle Build & Test
     needs: pre-ci-gate
@@ -71,7 +90,10 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout PR head commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
@@ -79,6 +101,22 @@ jobs:
           java-version: "25"
           distribution: "temurin"
           cache: "maven"
+
+      - name: Configure Google Maven Central Mirror
+        run: |
+          mkdir -p ~/.m2
+          cat << 'EOF' > ~/.m2/settings.xml
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>GCS Maven Central mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
 
       - name: Build & Package
         run: |
