@@ -9,7 +9,7 @@ import jakarta.validation.Payload;
 @Constraint(validatedBy = StrongPasswordValidator.class)
 @Target({ ElementType.FIELD, ElementType.PARAMETER })
 @Retention(RetentionPolicy.RUNTIME)
-// this is a comment
+//test for pipeline
 public @interface StrongPassword {
     String message() default "Password must be at least 8 characters";
 
