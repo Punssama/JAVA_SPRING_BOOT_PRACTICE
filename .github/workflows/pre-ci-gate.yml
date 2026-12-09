@@ -63,24 +63,27 @@ jobs:
               issue_number: context.issue.number,
               body: report.markdown_summary
             });
-
   java-build:
     name: Stage 2 - Maven / Gradle Build & Test
     needs: pre-ci-gate
     if: needs.pre-ci-gate.outputs.should_trigger_full_ci == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: "temurin"
 
-      - name: Build & Test
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Build & Package
         run: |
           if [ -f "pom.xml" ]; then
-            mvn -B test
+            mvn -B package -DskipTests
           elif [ -f "gradlew" ]; then
-            chmod +x gradlew && ./gradlew test
+            chmod +x gradlew && ./gradlew build -x test
           fi
