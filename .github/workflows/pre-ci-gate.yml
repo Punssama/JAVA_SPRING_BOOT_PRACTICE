@@ -30,7 +30,7 @@ jobs:
             -v "${{ runner.temp }}:/out" \
             -e GITHUB_OUTPUT="/out/gh_output.txt" \
             -e GITHUB_STEP_SUMMARY="/out/gh_summary.md" \
-            <dockerhub-username>/pre-ci-quality-gate:latest \
+            punssama/pre-ci-quality-gate:latest \
             sh -c '
               git config --global --add safe.directory /workspace &&
               uvicorn src.api.app:app --host 127.0.0.1 --port 8000 >/tmp/api.log 2>&1 &
