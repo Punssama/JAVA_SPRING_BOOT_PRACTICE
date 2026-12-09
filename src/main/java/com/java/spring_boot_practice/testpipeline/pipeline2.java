@@ -15,7 +15,7 @@ public class pipeline2 {
     }
 
     public Long caculate(Long price) {
-        return price;
+        return price + 500;
 
     }
 }
