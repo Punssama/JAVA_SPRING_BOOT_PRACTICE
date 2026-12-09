@@ -188,4 +188,5 @@ class AuthServiceImplTest {
         verify(redisRepo).deleteById("rt:1");
         verify(redisRepo).save(any(RedisToken.class));
     }
+
 }
