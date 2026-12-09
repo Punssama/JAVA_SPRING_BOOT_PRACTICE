@@ -18,4 +18,8 @@ public class pipeline2 {
         return price + 500;
 
     }
+
+    public Long cal(Long price) {
+        return price;
+    }
 }
