@@ -20,6 +20,6 @@ public class pipeline2 {
     }
 
     public Long cal(Long price) {
-        return price;
+        return price * 7;
     }
 }
