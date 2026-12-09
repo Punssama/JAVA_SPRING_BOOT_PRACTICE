@@ -13,4 +13,9 @@ public class pipeline2 {
     public pipeline2(String name, double percent) {
         this.name = name + percent;
     }
+
+    public Long caculate(Long price) {
+        return price;
+
+    }
 }
