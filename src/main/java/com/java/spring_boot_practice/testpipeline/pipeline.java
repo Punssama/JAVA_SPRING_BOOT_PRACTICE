@@ -8,7 +8,7 @@ import lombok.Setter;
 public class pipeline {
     private String name;
 
-    public pipeline(String name) {
-        this.name = name;
+    public pipeline(String name, double discountPercent) {
+        this.name = name + discountPercent;
     }
 }
