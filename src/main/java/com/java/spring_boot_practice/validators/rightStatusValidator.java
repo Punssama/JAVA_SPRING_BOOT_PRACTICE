@@ -5,7 +5,7 @@ import java.util.Set;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-public class rightStatusValidator implements ConstraintValidator<rightStatus, String> {
+public class RightStatusValidator implements ConstraintValidator<RightStatus, String> {
     private final static Set<String> userStatus = Set.of("ACTIVE", "DELETED", "SUSPENDED");
 
     @Override

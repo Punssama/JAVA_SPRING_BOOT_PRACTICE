@@ -10,10 +10,10 @@ import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
 @Documented
-@Constraint(validatedBy = rightStatusValidator.class)
+@Constraint(validatedBy = RightStatusValidator.class)
 @Target({ ElementType.PARAMETER, ElementType.FIELD })
 @Retention(RetentionPolicy.RUNTIME)
-public @interface rightStatus {
+public @interface RightStatus {
     String message() default "Userstatus must be ACTIVE,DELETED,SUSPENDED";
 
     Class<?>[] groups() default {};
