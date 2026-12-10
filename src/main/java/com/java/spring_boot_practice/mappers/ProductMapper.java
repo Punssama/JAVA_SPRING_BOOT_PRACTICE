@@ -16,6 +16,7 @@ public interface ProductMapper {
 
     // @Mapping(source = "productType.prodType", target = "productType")
     @Mapping(source = "prodCode", target = "prodCode")
+    @Mapping(source = "productType.prodType", target = "productTypeName")
     ProductResponseDTO toProductResponseDTO(Product product);
 
 }

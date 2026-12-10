@@ -11,6 +11,7 @@ import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
 import com.java.spring_boot_practice.Enums.Role;
 import com.java.spring_boot_practice.exceptions.DuplicateResourceException;
 import com.java.spring_boot_practice.exceptions.GeneralException;
+import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
 import com.java.spring_boot_practice.mappers.UserMapper;
 import com.java.spring_boot_practice.models.User;
 import com.java.spring_boot_practice.repositories.UserRepo;
@@ -80,5 +81,13 @@ public class UserServiceImpl implements UserServices {
     @Override
     public List<UserResponseDTO> getAllUsers() {
         return userRepo.findAll().stream().map(userMapper::toUserResponseDto).toList();
+    }
+
+    @Override
+    public void deleteUserByUsername(String name) {
+        User deletedUser = userRepo.findByUserName(name)
+                .orElseThrow(() -> new ResourceNotFoundException("Cannot find User with username" + name));
+        deletedUser.setUserStatus("DELETED");
+        userRepo.save(deletedUser);
     }
 }

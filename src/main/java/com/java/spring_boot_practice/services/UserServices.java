@@ -12,4 +12,6 @@ public interface UserServices {
     UserResponseDTO createUserForAdmin(AdminUserCreateRequestDTO adminUserCreateRequestDTO);
 
     List<UserResponseDTO> getAllUsers();
+
+    void deleteUserByUsername(String name);
 }

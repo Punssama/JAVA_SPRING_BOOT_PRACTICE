@@ -10,7 +10,7 @@ import lombok.Data;
 public class ProductResponseDTO {
     // private String prodType;
     private String prodCode;
-    private ProductType productType;
+    private String productTypeName;
     private String prodName;
     private int stock;
     private BigDecimal price;
