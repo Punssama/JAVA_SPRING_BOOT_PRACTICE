@@ -3,7 +3,7 @@ package com.java.spring_boot_practice.testpipeline;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.logging;
-import java.util.List;
+import java.util.concurrent;
 
 public class pipeline2 {
     private String name;
