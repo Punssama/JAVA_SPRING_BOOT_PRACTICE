@@ -38,9 +38,8 @@ public class OrderServiceImpl implements OrderServices {
 
     @Override
     public OrderResponseDTO getOrderById(Long id) {
-        return orderMapper.toOrderResponseDTO(
-                orderRepo.findByIdWithDetails(id)
-                        .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay order: " + id)));
+        return orderMapper.toOrderResponseDTO(orderRepo.findByIdWithDetails(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay order: " + id)));
     }
 
     @Override
@@ -88,10 +87,7 @@ public class OrderServiceImpl implements OrderServices {
             }
             product.setStock(product.getStock() - quantity);
 
-            OrderDetail detail = OrderDetail.builder()
-                    .product(product)
-                    .quantity(quantity)
-                    .unitPrice(product.getPrice())
+            OrderDetail detail = OrderDetail.builder().product(product).quantity(quantity).unitPrice(product.getPrice())
                     .build();
             order.addOrderDetail(detail);
         }
@@ -104,4 +100,14 @@ public class OrderServiceImpl implements OrderServices {
     public List<OrderResponseDTO> getAllOrders() {
         return orderRepo.findAll().stream().map(orderMapper::toOrderResponseDTO).toList();
     }
+    // QUAN TRI FILE (CRUD FILE)
+    // view file (anh, pdf)
+    // down file
+
+    // convert tat ca cac loai file sang pdf
+    // doc libre office
+    // vi du 1 don hang xuat ra pdf bang noi dung nhieu don hang
+    // on lai cac status code
+    // cai thien them login limit
+    // them tu dong logout khi het thoi gian refreshtoken
 }

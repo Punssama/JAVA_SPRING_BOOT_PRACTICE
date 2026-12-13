@@ -42,7 +42,7 @@ public class UserController {
 
     @DeleteMapping("{userName}")
     @PreAuthorize("hasAuthority('user:delete')")
-    public ResponseEntity deleteUser(@PathVariable String userName) {
+    public ResponseEntity<?> deleteUser(@PathVariable String userName) {
         userServices.deleteUserByUsername(userName);
         return ResponseEntity.noContent().build();
     }

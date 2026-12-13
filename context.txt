@@ -1,0 +1,4415 @@
+This file is a merged representation of a subset of the codebase, containing specifically included files, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Only files matching these patterns are included: src/**, pom.xml
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+src/
+  main/
+    java/
+      com/
+        java/
+          spring_boot_practice/
+            Configs/
+              JwtACConfiguration.java
+              JwtDecoderConfiguration.java
+              RedisConfiguration.java
+              SecurityConfig.java
+            controllers/
+              AdminController.java
+              AuthController.java
+              CustomerController.java
+              OrderController.java
+              ProductController.java
+              StaffController.java
+              UserController.java
+            DTOs/
+              requests/
+                manager/
+                  AdminUserCreateRequestDTO.java
+                AuthRequestDTO.java
+                CustomerRequestDTO.java
+                LogoutRequestDTO.java
+                OrderItemRequestDTO.java
+                OrderRequestDTO.java
+                ProductRequestDTO.java
+                RefreshTokenDTO.java
+                StaffRequestDTO.java
+                UserRequestDTO.java
+              responses/
+                AuthReponseDTO.java
+                CustomerResponseDTO.java
+                OrderItemsResponseDTO.java
+                OrderResponseDTO.java
+                PageResponseDTO.java
+                ProductResponseDTO.java
+                StaffResponseDTO.java
+                UserResponseDTO.java
+              ErrorResponse.java
+              JwtInfo.java
+              TokenPayload.java
+            Enums/
+              Permission.java
+              Role.java
+            exceptions/
+              DuplicateResourceException.java
+              GeneralException.java
+              GlobalExceptionHandler.java
+              ResourceNotFoundException.java
+              UnauthorizedException.java
+            mappers/
+              CustomerMapper.java
+              OrderMapper.java
+              ProductMapper.java
+              StaffMapper.java
+              UserMapper.java
+            models/
+              Customer.java
+              Department.java
+              Eorder.java
+              OrderDetail.java
+              OrderDetailId.java
+              Product.java
+              ProductType.java
+              PurchaseDetail.java
+              PurchaseDetailId.java
+              PurchaseReceipt.java
+              RedisToken.java
+              Shipment.java
+              Staff.java
+              Supplier.java
+              User.java
+            repositories/
+              CustomerRepo.java
+              DepartmentRepo.java
+              OrderRepo.java
+              ProductRepo.java
+              ProductTypeRepo.java
+              RedisRepo.java
+              StaffRepo.java
+              UserRepo.java
+            services/
+              impl/
+                AuthServiceImpl.java
+                CustomerServiceImpl.java
+                OrderServiceImpl.java
+                ProductServiceImpl.java
+                StaffServiceImpl.java
+                UserServiceImpl.java
+              AuthServices.java
+              CustomerServices.java
+              DepartmentServices.java
+              JwtServices.java
+              OrderServices.java
+              ProductServices.java
+              StaffServices.java
+              UserServices.java
+            testpipeline/
+              inject.java
+              pipeline.java
+              pipeline2.java
+            validators/
+              rightStatus.java
+              rightStatusValidator.java
+              StrongPassword.java
+              StrongPasswordValidator.java
+            project-context.txt
+            SpringBootPracticeApplication.java
+    resources/
+      application.yaml
+  test/
+    java/
+      com/
+        java/
+          spring_boot_practice/
+            services/
+              impl/
+                AuthServiceImplTest.java
+                OrderServiceImplTest.java
+                ProductServiceImplTest.java
+            validators/
+              rightStatusValidatorTest.java
+              StrongPasswordValidatorTest.java
+            SpringBootPracticeApplicationTests.java
+pom.xml
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="src/test/java/com/java/spring_boot_practice/validators/rightStatusValidatorTest.java">
+package com.java.spring_boot_practice.validators;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+public class rightStatusValidatorTest {
+    private rightStatusValidator rightStatusValidator;
+
+    @BeforeEach
+    void setup() throws NoSuchFieldException {
+        rightStatusValidator = new rightStatusValidator();
+        rightStatus annotaion = DummyDto.class.getDeclaredField("status").getAnnotation(rightStatus.class);
+        rightStatusValidator.initialize(annotaion);
+
+    }
+
+    private static class DummyDto {
+        @rightStatus
+        String status;
+    }
+
+    @Test
+    void isValid_ReturnTrue_ForRightStatus() {
+        assertThat(rightStatusValidator.isValid("ACTIVE", null)).isTrue();
+    }
+
+    @Test
+    void isValid_ReturnFalse_ForWrongStatus() {
+        assertThat(rightStatusValidator.isValid("active", null)).isFalse();
+        assertThat(rightStatusValidator.isValid("activE", null)).isFalse();
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Configs/RedisConfiguration.java">
+package com.java.spring_boot_practice.Configs;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+
+@Configuration
+public class RedisConfiguration {
+    @Value("${data.redis.host}")
+    String host;
+    @Value("${data.redis.port}")
+    int port;
+
+    @Bean
+    public LettuceConnectionFactory redisConnectionFactory() {
+        return new LettuceConnectionFactory(new RedisStandaloneConfiguration(host, port));
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/controllers/CustomerController.java">
+package com.java.spring_boot_practice.controllers;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.java.spring_boot_practice.DTOs.requests.CustomerRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.CustomerResponseDTO;
+import com.java.spring_boot_practice.services.CustomerServices;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/api/v1/customer")
+public class CustomerController {
+    private final CustomerServices customerServices;
+
+    @GetMapping()
+    @PreAuthorize("hasAuthority('customer:read')")
+    public ResponseEntity<List<CustomerResponseDTO>> getAllCustomers() {
+        List<CustomerResponseDTO> listCustomers = customerServices.getAllCustomers();
+        return ResponseEntity.status(HttpStatus.OK).body(listCustomers);
+    }
+
+    @PostMapping()
+    @PreAuthorize("hasAuthority('customer:create')")
+    public ResponseEntity<CustomerResponseDTO> createCustomer(
+            @Valid @RequestBody CustomerRequestDTO customerRequestDTO) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(customerServices.createCustomer(customerRequestDTO));
+    }
+
+    @DeleteMapping("/{customerCode}")
+    @PreAuthorize("hasAuthority('customer:delete')")
+    public ResponseEntity<Void> deleteCustomer(@PathVariable String customerCode) {
+        customerServices.deleteCustomer(customerCode);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @PutMapping("/{customerCode}")
+    @PreAuthorize("hasAuthority('customer:update')")
+    public ResponseEntity<CustomerResponseDTO> updateCustomer(
+            @PathVariable String customerCode,
+            @Valid @RequestBody CustomerRequestDTO customerRequestDTO) {
+        CustomerResponseDTO customerResponseDTO = customerServices.updateCustomers(customerCode, customerRequestDTO);
+        return ResponseEntity.status(HttpStatus.OK).body(customerResponseDTO);
+    }
+
+    @PatchMapping("/{customerCode}")
+    @PreAuthorize("hasAuthority('customer:update')")
+    public ResponseEntity<CustomerResponseDTO> patchCustomer(
+            @PathVariable String customerCode,
+            @RequestBody CustomerRequestDTO customerRequestDTO) {
+        CustomerResponseDTO customerResponseDTO = customerServices.patchCustomers(customerCode, customerRequestDTO);
+        return ResponseEntity.status(HttpStatus.OK).body(customerResponseDTO);
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/controllers/ProductController.java">
+package com.java.spring_boot_practice.controllers;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.java.spring_boot_practice.DTOs.requests.ProductRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.PageResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.ProductResponseDTO;
+import com.java.spring_boot_practice.services.ProductServices;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/api/v1/product")
+public class ProductController {
+    private final ProductServices productServices;
+
+    @GetMapping()
+    @PreAuthorize("hasAuthority('product:read')")
+    public ResponseEntity<List<ProductResponseDTO>> getAllProducts() {
+        List<ProductResponseDTO> listProducts = productServices.getAllProducts();
+        return ResponseEntity.status(HttpStatus.OK).body(listProducts);
+    }
+
+    @PostMapping()
+    @PreAuthorize("hasAuthority('product:create')")
+    public ResponseEntity<ProductResponseDTO> createProduct(@Valid @RequestBody ProductRequestDTO productRequestDTO) {
+        ProductResponseDTO createdProductResponse = productServices.createProduct(productRequestDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdProductResponse);
+    }
+
+    @PutMapping("/{code}")
+    @PreAuthorize("hasAuthority('product:update')")
+    public ResponseEntity<ProductResponseDTO> updateProduct(
+            @PathVariable String code,
+            @Valid @RequestBody ProductRequestDTO productRequestDTO) {
+        return ResponseEntity.ok(productServices.updateProduct(code, productRequestDTO));
+    }
+
+    @DeleteMapping("/{code}")
+    @PreAuthorize("hasAuthority('product:delete')")
+    public ResponseEntity<Void> deleteProduct(@PathVariable String code) {
+        productServices.deleteProduct(code);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/paged")
+    @PreAuthorize("hasAuthority('product:read')")
+    public ResponseEntity<PageResponseDTO<ProductResponseDTO>> getProductsPaged(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "prodId") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(required = false) String keyword) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(productServices.getProductPaged(page, size, sortBy, sortDir, keyword));
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/CustomerRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class CustomerRequestDTO {
+    @NotBlank
+    private String customerCode;
+    @NotNull
+    private Long userId;
+    @NotBlank
+    private String customerName;
+    @NotBlank
+    private String customerAddress;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/OrderItemRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class OrderItemRequestDTO {
+    @NotNull
+    private Long productId;
+    @NotNull
+    @Min(1)
+    private Integer quantity;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/ProductRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import java.math.BigDecimal;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class ProductRequestDTO {
+
+    @NotBlank
+    private String prodCode;
+    private Long prodTypeId;
+    @NotBlank
+    private String prodName;
+    @NotNull
+    @Min(1)
+    private int stock;
+    @NotNull
+    private BigDecimal price;
+    private Boolean isActive = true;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/RefreshTokenDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class RefreshTokenDTO {
+    @NotBlank
+    private String refreshToken;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/AuthReponseDTO.java">
+package com.java.spring_boot_practice.DTOs.responses;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class AuthReponseDTO {
+    private String accessToken;
+    private String refreshToken;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/CustomerResponseDTO.java">
+package com.java.spring_boot_practice.DTOs.responses;
+
+import lombok.Data;
+
+@Data
+public class CustomerResponseDTO {
+    private String customerCode;
+    private Long userId;
+    private String customerName;
+    private String customerAddress;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/OrderItemsResponseDTO.java">
+package com.java.spring_boot_practice.DTOs.responses;
+
+import java.math.BigDecimal;
+
+import lombok.Data;
+
+@Data
+public class OrderItemsResponseDTO {
+    private String prodName;
+    private int quantity;
+    private BigDecimal unitPrice;
+    private BigDecimal total;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/OrderResponseDTO.java">
+package com.java.spring_boot_practice.DTOs.responses;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import lombok.Data;
+
+@Data
+public class OrderResponseDTO {
+    private String customerName;
+    private String staffName;
+    private List<OrderItemsResponseDTO> items = new ArrayList<>();
+    private BigDecimal totalPriceOfOrder;
+    private String status;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/PageResponseDTO.java">
+package com.java.spring_boot_practice.DTOs.responses;
+
+import java.util.List;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class PageResponseDTO<T> {
+    private List<T> items;
+    private int page; // Current Page
+    private int size;// Elements per page
+    private long totalElements;
+    private int totalPages;
+    private Boolean hasNext;
+    private Boolean hasPrevious;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/ProductResponseDTO.java">
+package com.java.spring_boot_practice.DTOs.responses;
+
+import java.math.BigDecimal;
+
+import com.java.spring_boot_practice.models.ProductType;
+
+import lombok.Data;
+
+@Data
+public class ProductResponseDTO {
+    // private String prodType;
+    private String prodCode;
+    private ProductType productType;
+    private String prodName;
+    private int stock;
+    private BigDecimal price;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/StaffResponseDTO.java">
+package com.java.spring_boot_practice.DTOs.responses;
+
+import lombok.Data;
+
+@Data
+public class StaffResponseDTO {
+    private Long staffId;
+    private Long userId;
+    private String staffCode;
+    private String departmentName;
+    private String staffName;
+    private Boolean isActive;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/responses/UserResponseDTO.java">
+package com.java.spring_boot_practice.DTOs.responses;
+
+import java.time.Instant;
+import lombok.Data;
+
+@Data
+public class UserResponseDTO {
+
+    private String userName;
+    private String fullName;
+    private String userRole;
+    private String userStatus;
+    private Instant createdAt;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/ErrorResponse.java">
+package com.java.spring_boot_practice.DTOs;
+
+import java.time.LocalDateTime;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ErrorResponse {
+    private int status;
+    private String message;
+    private String path;
+    private LocalDateTime timestamp;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/JwtInfo.java">
+package com.java.spring_boot_practice.DTOs;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class JwtInfo implements Serializable {
+    private String jwtId;
+    private String type;
+    private String userName;
+    private Date issueTime;
+    private Date expiredTime;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/TokenPayload.java">
+package com.java.spring_boot_practice.DTOs;
+
+import java.util.Date;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class TokenPayload {
+    private String token;
+    private String jwtId;
+    private Date expiredTime;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/exceptions/DuplicateResourceException.java">
+package com.java.spring_boot_practice.exceptions;
+
+public class DuplicateResourceException extends RuntimeException {
+    public DuplicateResourceException(String message) {
+        super(message);
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/exceptions/GeneralException.java">
+package com.java.spring_boot_practice.exceptions;
+
+public class GeneralException extends RuntimeException {
+    public GeneralException(String message) {
+        super(message);
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/exceptions/ResourceNotFoundException.java">
+package com.java.spring_boot_practice.exceptions;
+
+public class ResourceNotFoundException extends RuntimeException {
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/exceptions/UnauthorizedException.java">
+package com.java.spring_boot_practice.exceptions;
+
+public class UnauthorizedException extends RuntimeException {
+    public UnauthorizedException(String message) {
+        super(message);
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/mappers/CustomerMapper.java">
+package com.java.spring_boot_practice.mappers;
+
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
+
+import com.java.spring_boot_practice.DTOs.requests.CustomerRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.CustomerResponseDTO;
+import com.java.spring_boot_practice.models.Customer;
+
+@Mapper(componentModel = "spring")
+public interface CustomerMapper {
+    @Mapping(source = "user.userId", target = "userId")
+    CustomerResponseDTO toCustomerResponseDTO(Customer customer);
+
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "isActive", ignore = true)
+    @Mapping(target = "customerId", ignore = true)
+    Customer toCustomer(CustomerRequestDTO customerRequestDTO);
+
+    @Mapping(target = "customerId", ignore = true)
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "isActive", ignore = true)
+    Customer updateCustomerFromDTO(CustomerRequestDTO customerRequestDTO, @MappingTarget Customer customer);
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "customerId", ignore = true)
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "isActive", ignore = true)
+    Customer patchCustomerFromDTO(CustomerRequestDTO customerRequestDTO, @MappingTarget Customer customer);
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/mappers/ProductMapper.java">
+package com.java.spring_boot_practice.mappers;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import com.java.spring_boot_practice.DTOs.requests.ProductRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.ProductResponseDTO;
+import com.java.spring_boot_practice.models.Product;
+
+@Mapper(componentModel = "spring")
+public interface ProductMapper {
+    @Mapping(source = "prodTypeId", target = "productType.prodTypeId")
+    @Mapping(target = "isActive", ignore = true)
+    @Mapping(target = "prodId", ignore = true)
+    Product toProduct(ProductRequestDTO productRequestDTO);
+
+    // @Mapping(source = "productType.prodType", target = "productType")
+    @Mapping(source = "prodCode", target = "prodCode")
+    ProductResponseDTO toProductResponseDTO(Product product);
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/Department.java">
+package com.java.spring_boot_practice.models;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+@Entity
+@Table(name = "Department")
+public class Department {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long departmentId;
+
+    private String departmentCode;
+
+    private String departmentName;
+
+    // public Department() {
+    // };
+
+    // public Department(Long departmentId, String departmentCode, String
+    // departmentName) {
+    // this.departmentId = departmentId;
+    // this.departmentCode = departmentCode;
+    // this.departmentName = departmentName;
+    // }
+
+    // public Long getDepartmentId() {
+    // return departmentId;
+    // }
+
+    // public void setDepartmentId(Long departmentId) {
+    // this.departmentId = departmentId;
+    // }
+
+    // public String getDepartmentCode() {
+    // return departmentCode;
+    // }
+
+    // public void setDepartmentCode(String departmentCode) {
+    // this.departmentCode = departmentCode;
+    // }
+
+    // public String getDepartmentName() {
+    // return departmentName;
+    // }
+
+    // public void setDepartmentName(String departmentName) {
+    // this.departmentName = departmentName;
+    // }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/Eorder.java">
+package com.java.spring_boot_practice.models;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import org.hibernate.annotations.ColumnTransformer;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+@Entity
+@Table(name = "e_order")
+public class Eorder {
+    public enum OrderStatus {
+        pending, preparing, shipping, deliverd, cancelled
+
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long orderId;
+    private String orderCode;
+
+    @OneToMany(mappedBy = "eorder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderDetail> orderDetails = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+    private String addressOrder;
+    private LocalDate orderDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_id")
+    private Staff staff;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", columnDefinition = "order_status")
+    @ColumnTransformer(write = "?::order_status")
+    private OrderStatus status = OrderStatus.pending;
+
+    public void addOrderDetail(OrderDetail orderDetail) {
+        orderDetails.add(orderDetail);
+        orderDetail.setEorder(this);
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/OrderDetail.java">
+package com.java.spring_boot_practice.models;
+
+import java.math.BigDecimal;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.Table;
+import lombok.*;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Setter
+@Getter
+@Entity
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Table(name = "order_detail")
+public class OrderDetail {
+    @EmbeddedId
+    @EqualsAndHashCode.Include
+    @Builder.Default
+    private OrderDetailId id = new OrderDetailId();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id", nullable = false)
+    @MapsId("orderId")
+    @JsonIgnore
+    private Eorder eorder;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "prod_id", nullable = false)
+    @MapsId("prodId")
+    private Product product;
+    private int quantity;
+
+    @Column(nullable = false, precision = 18, scale = 2)
+    private BigDecimal unitPrice;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/OrderDetailId.java">
+package com.java.spring_boot_practice.models;
+
+import jakarta.persistence.Embeddable;
+import lombok.*;
+
+@Embeddable
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode
+public class OrderDetailId {
+    private Long orderId;
+    private Long prodId;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/ProductType.java">
+package com.java.spring_boot_practice.models;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.*;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Setter
+@Getter
+@Table(name = "product_type")
+public class ProductType {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long prodTypeId;
+    private String prodTypeCode;
+    private String prodType;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/PurchaseDetailId.java">
+package com.java.spring_boot_practice.models;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import lombok.*;
+
+@Embeddable
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+@EqualsAndHashCode
+public class PurchaseDetailId {
+
+    @Column(name = "purchase_receipt_id")
+    private Long purchaseReceiptId;
+    @Column(name = "prod_id")
+    private Long prodId;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/PurchaseReceipt.java">
+package com.java.spring_boot_practice.models;
+
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import lombok.*;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Setter
+@Getter
+@Table(name = "purchase_receipt")
+public class PurchaseReceipt {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long purchaseReceiptId;
+    private String purchaseReceiptCode;
+
+    @OneToMany(mappedBy = "purchaseReceipt", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PurchaseDetail> purchaseDetails = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id")
+    private Supplier supplier;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_id")
+    private Staff staff;
+    private Date purchaseDate;
+
+    public void addPurchaseDetail(PurchaseDetail purchaseDetail) {
+        purchaseDetails.add(purchaseDetail);
+        purchaseDetail.setPurchaseReceipt(this);
+
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/Supplier.java">
+package com.java.spring_boot_practice.models;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.*;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Setter
+@Getter
+@Table(name = "supplier")
+public class Supplier {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long supplier_id;
+    private String supplierCode;
+    private String supplierName;
+    private Boolean isActive;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/repositories/DepartmentRepo.java">
+package com.java.spring_boot_practice.repositories;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.java.spring_boot_practice.models.Department;
+import java.util.Optional;
+
+public interface DepartmentRepo extends JpaRepository<Department, Long> {
+    Optional<Department> findByDepartmentId(Long id);
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/repositories/ProductTypeRepo.java">
+package com.java.spring_boot_practice.repositories;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.java.spring_boot_practice.models.ProductType;
+
+public interface ProductTypeRepo extends JpaRepository<ProductType, Long> {
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/impl/CustomerServiceImpl.java">
+package com.java.spring_boot_practice.services.impl;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.java.spring_boot_practice.DTOs.requests.CustomerRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.CustomerResponseDTO;
+import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
+import com.java.spring_boot_practice.mappers.CustomerMapper;
+import com.java.spring_boot_practice.models.Customer;
+import com.java.spring_boot_practice.models.User;
+import com.java.spring_boot_practice.repositories.CustomerRepo;
+import com.java.spring_boot_practice.repositories.UserRepo;
+import com.java.spring_boot_practice.services.CustomerServices;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class CustomerServiceImpl implements CustomerServices {
+    private final CustomerRepo customerRepo;
+    private final UserRepo userRepo;
+    private final CustomerMapper customerMapper;
+
+    @Override
+    @Transactional
+    public CustomerResponseDTO createCustomer(CustomerRequestDTO customerRequestDTO) {
+        Customer customer = customerMapper.toCustomer(customerRequestDTO);
+        if (customerRequestDTO.getUserId() != null) {
+            User user = userRepo.findByUserId(customerRequestDTO.getUserId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User is not existed"));
+            customer.setUser(user);
+        }
+        customerRepo.save(customer);
+        return customerMapper.toCustomerResponseDTO(customer);
+    }
+
+    @Override
+    public CustomerResponseDTO findCustomer(String customerCode) {
+        Customer customer = customerRepo.findByCustomerCode(customerCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer is not existed"));
+        return customerMapper.toCustomerResponseDTO(customer);
+    }
+
+    @Override
+    public List<CustomerResponseDTO> getAllCustomers() {
+        return customerRepo.findAll().stream().map(customerMapper::toCustomerResponseDTO).toList();
+    }
+
+    @Override
+    @Transactional
+    public CustomerResponseDTO updateCustomers(String customerCode, CustomerRequestDTO customerRequestDTO) {
+        Customer customer = customerRepo.findByCustomerCode(customerCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer is not existed"));
+        Customer updatedCustomer = customerMapper.updateCustomerFromDTO(customerRequestDTO, customer);
+        if (customerRequestDTO.getUserId() != null) {
+            User user = userRepo.findByUserId(customerRequestDTO.getUserId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User is not existed"));
+            updatedCustomer.setUser(user);
+        }
+        customerRepo.save(updatedCustomer);
+        return customerMapper.toCustomerResponseDTO(updatedCustomer);
+    }
+
+    @Override
+    @Transactional
+    public CustomerResponseDTO patchCustomers(String customerCode, CustomerRequestDTO customerRequestDTO) {
+        Customer customer = customerRepo.findByCustomerCode(customerCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer is not existed"));
+        Customer patchedCustomer = customerMapper.patchCustomerFromDTO(customerRequestDTO, customer);
+        if (customerRequestDTO.getUserId() != null) {
+            User user = userRepo.findByUserId(customerRequestDTO.getUserId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User is not existed"));
+            patchedCustomer.setUser(user);
+        }
+        customerRepo.save(patchedCustomer);
+        return customerMapper.toCustomerResponseDTO(patchedCustomer);
+    }
+
+    @Override
+    @Transactional
+    public void deleteCustomer(String customerCode) {
+        Customer deletedCustomer = customerRepo.findByCustomerCode(customerCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer is not existed"));
+        deletedCustomer.setIsActive(false);
+        customerRepo.save(deletedCustomer);
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/impl/ProductServiceImpl.java">
+package com.java.spring_boot_practice.services.impl;
+
+import java.util.List;
+import java.util.Set;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import com.java.spring_boot_practice.DTOs.requests.ProductRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.PageResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.ProductResponseDTO;
+import com.java.spring_boot_practice.exceptions.DuplicateResourceException;
+import com.java.spring_boot_practice.exceptions.GeneralException;
+import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
+import com.java.spring_boot_practice.mappers.ProductMapper;
+import com.java.spring_boot_practice.models.Product;
+import com.java.spring_boot_practice.models.ProductType;
+import com.java.spring_boot_practice.repositories.ProductRepo;
+import com.java.spring_boot_practice.repositories.ProductTypeRepo;
+import com.java.spring_boot_practice.services.ProductServices;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@Service
+public class ProductServiceImpl implements ProductServices {
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("prodId", "prodCode", "prodName", "price", "stock");
+
+    private final ProductRepo productRepo;
+    private final ProductTypeRepo productTypeRepo;
+    private final ProductMapper productMapper;
+
+    @Override
+    @Transactional
+    public void deleteProduct(String productCode) {
+        Product product = productRepo.findByProductCodeWithLock(productCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Product is not existed"));
+        product.setIsActive(false);
+        productRepo.save(product);
+    }
+
+    @Override
+    public List<ProductResponseDTO> getAllProducts() {
+        return productRepo.findAll().stream().map(productMapper::toProductResponseDTO).toList();
+    }
+
+    @Override
+    @Transactional
+    public ProductResponseDTO updateProduct(String productCode, ProductRequestDTO productRequestDTO) {
+        Product updatedProduct = productRepo.findByProductCodeWithLock(productCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Product is not existed"));
+
+        updatedProduct.setProdName(productRequestDTO.getProdName());
+        updatedProduct.setStock(productRequestDTO.getStock());
+        updatedProduct.setPrice(productRequestDTO.getPrice());
+        if (productRequestDTO.getIsActive() != null) {
+            updatedProduct.setIsActive(productRequestDTO.getIsActive());
+        }
+        if (productRequestDTO.getProdTypeId() != null) {
+            ProductType productType = productTypeRepo.findById(productRequestDTO.getProdTypeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Product type is not existed"));
+            updatedProduct.setProductType(productType);
+        }
+
+        productRepo.save(updatedProduct);
+        return productMapper.toProductResponseDTO(updatedProduct);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponseDTO createProduct(ProductRequestDTO productRequestDTO) {
+        if (productRepo.existsByProdCode(productRequestDTO.getProdCode())) {
+            throw new DuplicateResourceException("Product code already exists: " + productRequestDTO.getProdCode());
+        }
+
+        Product createdProduct = productMapper.toProduct(productRequestDTO);
+        if (productRequestDTO.getProdTypeId() != null) {
+            ProductType productType = productTypeRepo.findById(productRequestDTO.getProdTypeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Product type is not existed"));
+            createdProduct.setProductType(productType);
+        } else {
+            createdProduct.setProductType(null);
+        }
+
+        productRepo.save(createdProduct);
+        return productMapper.toProductResponseDTO(createdProduct);
+    }
+
+    @Override
+    public PageResponseDTO<ProductResponseDTO> getProductPaged(int page, int size, String sortBy, String sortDir,
+            String keyword) {
+        int pageIndex = Math.max(page - 1, 0);
+        int pageSize = Math.min(Math.max(size, 1), 100);
+
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new GeneralException("Sap xep khong hop le: " + sortBy);
+        }
+        Sort.Direction direction = "desc".equalsIgnoreCase(sortDir) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(pageIndex, pageSize, Sort.by(direction, sortBy));
+
+        Page<Product> productPage = (keyword != null && !keyword.isBlank())
+                ? productRepo.findByIsActiveTrueAndProdNameContainingIgnoreCase(keyword.trim(), pageable)
+                : productRepo.findByIsActiveTrue(pageable);
+
+        List<ProductResponseDTO> items = productPage.getContent().stream()
+                .map(productMapper::toProductResponseDTO)
+                .toList();
+
+        return PageResponseDTO.<ProductResponseDTO>builder()
+                .items(items)
+                .page(productPage.getNumber() + 1)
+                .size(productPage.getSize())
+                .totalElements(productPage.getTotalElements())
+                .totalPages(productPage.getTotalPages())
+                .hasNext(productPage.hasNext())
+                .hasPrevious(productPage.hasPrevious())
+                .build();
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/CustomerServices.java">
+package com.java.spring_boot_practice.services;
+
+import java.util.List;
+
+import com.java.spring_boot_practice.DTOs.requests.CustomerRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.CustomerResponseDTO;
+
+public interface CustomerServices {
+    CustomerResponseDTO createCustomer(CustomerRequestDTO customerRequestDTO);
+
+    List<CustomerResponseDTO> getAllCustomers();
+
+    CustomerResponseDTO updateCustomers(String customerCode, CustomerRequestDTO customerRequestDTO);
+
+    CustomerResponseDTO findCustomer(String customerCode);
+
+    CustomerResponseDTO patchCustomers(String customerCode, CustomerRequestDTO customerRequestDTO);
+
+    void deleteCustomer(String customerCode);
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/DepartmentServices.java">
+package com.java.spring_boot_practice.services;
+
+public class DepartmentServices {
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/ProductServices.java">
+package com.java.spring_boot_practice.services;
+
+import java.util.List;
+
+import com.java.spring_boot_practice.DTOs.requests.ProductRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.PageResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.ProductResponseDTO;
+
+public interface ProductServices {
+    List<ProductResponseDTO> getAllProducts();
+
+    ProductResponseDTO updateProduct(String productCode, ProductRequestDTO productRequestDTO);
+
+    void deleteProduct(String productCode);
+
+    ProductResponseDTO createProduct(ProductRequestDTO productRequestDTO);
+
+    PageResponseDTO<ProductResponseDTO> getProductPaged(int page, int size, String sortBy, String sortDir,
+            String keyword);
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/validators/rightStatus.java">
+package com.java.spring_boot_practice.validators;
+
+import java.lang.annotation.Documented;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+import jakarta.validation.Constraint;
+import jakarta.validation.Payload;
+
+@Documented
+@Constraint(validatedBy = rightStatusValidator.class)
+@Target({ ElementType.PARAMETER, ElementType.FIELD })
+@Retention(RetentionPolicy.RUNTIME)
+public @interface rightStatus {
+    String message() default "Userstatus must be ACTIVE,DELETED,SUSPENDED";
+
+    Class<?>[] groups() default {};
+
+    Class<? extends Payload>[] payload() default {};
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/validators/rightStatusValidator.java">
+package com.java.spring_boot_practice.validators;
+
+import java.util.Set;
+
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
+
+public class rightStatusValidator implements ConstraintValidator<rightStatus, String> {
+    private final static Set<String> userStatus = Set.of("ACTIVE", "DELETED", "SUSPENDED");
+
+    @Override
+    public boolean isValid(String value, ConstraintValidatorContext context) {
+        if (value == null || value.isBlank()) {
+            return true;
+        }
+        return userStatus.contains(value);
+
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/validators/StrongPasswordValidator.java">
+package com.java.spring_boot_practice.validators;
+
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
+
+public class StrongPasswordValidator implements ConstraintValidator<StrongPassword, String> {
+    private int minLength;
+
+    @Override
+    public void initialize(StrongPassword annotation) {
+        this.minLength = annotation.minLength();
+    }
+
+    @Override
+    public boolean isValid(String value, ConstraintValidatorContext context) {
+        if (value == null || value.isBlank()) {
+            return true;
+        }
+        if (value.length() < minLength) {
+            return false;
+        }
+
+        boolean hasUpper = value.chars().anyMatch(Character::isUpperCase);
+        boolean hasLower = value.chars().anyMatch(Character::isLowerCase);
+        boolean hasDigit = value.chars().anyMatch(Character::isDigit);
+        boolean hasSpecial = value.chars().anyMatch(ch -> !Character.isLetterOrDigit(ch));
+
+        return hasUpper && hasLower && hasDigit && hasSpecial;
+
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/project-context.txt">
+This file is a merged representation of a subset of the codebase, containing specifically included files, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Only files matching these patterns are included: src/**, pom.xml
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+</files>
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/SpringBootPracticeApplication.java">
+package com.java.spring_boot_practice;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class SpringBootPracticeApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(SpringBootPracticeApplication.class, args);
+    }
+
+}
+</file>
+
+<file path="src/test/java/com/java/spring_boot_practice/services/impl/OrderServiceImplTest.java">
+package com.java.spring_boot_practice.services.impl;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.java.spring_boot_practice.DTOs.requests.OrderItemRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.OrderRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.OrderResponseDTO;
+import com.java.spring_boot_practice.exceptions.GeneralException;
+import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
+import com.java.spring_boot_practice.mappers.OrderMapper;
+import com.java.spring_boot_practice.models.Customer;
+import com.java.spring_boot_practice.models.Eorder;
+import com.java.spring_boot_practice.models.Product;
+import com.java.spring_boot_practice.models.Staff;
+import com.java.spring_boot_practice.repositories.CustomerRepo;
+import com.java.spring_boot_practice.repositories.OrderRepo;
+import com.java.spring_boot_practice.repositories.ProductRepo;
+import com.java.spring_boot_practice.repositories.StaffRepo;
+
+@ExtendWith(MockitoExtension.class)
+class OrderServiceImplTest {
+
+    @Mock
+    private OrderRepo orderRepo;
+    @Mock
+    private CustomerRepo customerRepo;
+    @Mock
+    private StaffRepo staffRepo;
+    @Mock
+    private ProductRepo productRepo;
+    @Mock
+    private OrderMapper orderMapper;
+
+    @InjectMocks
+    private OrderServiceImpl orderService;
+
+    private Customer activeCustomer;
+    private Staff activeStaff;
+    private Product laptop;
+
+    @BeforeEach
+    void setUp() {
+        activeCustomer = new Customer();
+        activeCustomer.setCustomerId(1L);
+        activeCustomer.setCustomerCode("C01");
+        activeCustomer.setCustomerName("Nguyen Van A");
+        activeCustomer.setCustomerAddress("Ha Noi");
+        activeCustomer.setIsActive(true);
+
+        activeStaff = new Staff();
+        activeStaff.setStaffId(10L);
+        activeStaff.setStaffCode("S01");
+        activeStaff.setStaffName("Tran Thi B");
+        activeStaff.setIsActive(true);
+
+        laptop = new Product();
+        laptop.setProdId(100L);
+        laptop.setProdCode("P01");
+        laptop.setProdName("Macbook Air M2");
+        laptop.setStock(10);
+        laptop.setPrice(BigDecimal.valueOf(24_500_000));
+        laptop.setIsActive(true);
+    }
+
+    @Test
+    void placeOrder_Success_MergesDuplicateItemsAndDeductsStock() {
+        OrderItemRequestDTO item1 = new OrderItemRequestDTO();
+        item1.setProductId(100L);
+        item1.setQuantity(2);
+
+        OrderItemRequestDTO item2 = new OrderItemRequestDTO();
+        item2.setProductId(100L);
+        item2.setQuantity(3);
+
+        OrderRequestDTO request = new OrderRequestDTO();
+        request.setCustomerId(1L);
+        request.setStaffCode("S01");
+        request.setItems(List.of(item1, item2));
+
+        OrderResponseDTO expectedResponse = new OrderResponseDTO();
+        expectedResponse.setCustomerName("Nguyen Van A");
+        expectedResponse.setStaffName("Tran Thi B");
+
+        when(customerRepo.findByCustomerId(1L)).thenReturn(Optional.of(activeCustomer));
+        when(staffRepo.findByStaffCode("S01")).thenReturn(Optional.of(activeStaff));
+        when(productRepo.findByProductIdWithLock(100L)).thenReturn(Optional.of(laptop));
+        when(orderRepo.save(any(Eorder.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(orderMapper.toOrderResponseDTO(any(Eorder.class))).thenReturn(expectedResponse);
+
+        OrderResponseDTO actual = orderService.placeOrder(request);
+
+        assertThat(actual.getCustomerName()).isEqualTo("Nguyen Van A");
+        assertThat(laptop.getStock()).isEqualTo(5);
+
+        ArgumentCaptor<Eorder> orderCaptor = ArgumentCaptor.forClass(Eorder.class);
+        verify(orderRepo, times(1)).save(orderCaptor.capture());
+        assertThat(orderCaptor.getValue().getOrderDetails()).hasSize(1);
+        assertThat(orderCaptor.getValue().getOrderDetails().get(0).getQuantity()).isEqualTo(5);
+    }
+
+    @Test
+    void placeOrder_ThrowsGeneralException_WhenStockIsInsufficient() {
+        OrderItemRequestDTO item = new OrderItemRequestDTO();
+        item.setProductId(100L);
+        item.setQuantity(15);
+
+        OrderRequestDTO request = new OrderRequestDTO();
+        request.setCustomerId(1L);
+        request.setStaffCode("S01");
+        request.setItems(List.of(item));
+
+        when(customerRepo.findByCustomerId(1L)).thenReturn(Optional.of(activeCustomer));
+        when(staffRepo.findByStaffCode("S01")).thenReturn(Optional.of(activeStaff));
+        when(productRepo.findByProductIdWithLock(100L)).thenReturn(Optional.of(laptop));
+
+        assertThatThrownBy(() -> orderService.placeOrder(request))
+                .isInstanceOf(GeneralException.class)
+                .hasMessageContaining("Macbook Air M2");
+
+        assertThat(laptop.getStock()).isEqualTo(10);
+        verify(orderRepo, never()).save(any());
+    }
+
+    @Test
+    void placeOrder_ThrowsResourceNotFound_WhenCustomerNotFound() {
+        OrderRequestDTO request = new OrderRequestDTO();
+        request.setCustomerId(999L);
+
+        when(customerRepo.findByCustomerId(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> orderService.placeOrder(request))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+        verify(productRepo, never()).findByProductIdWithLock(any());
+        verify(orderRepo, never()).save(any());
+    }
+
+    @Test
+    void placeOrder_ThrowsResourceNotFound_WhenStaffNotFound() {
+        OrderRequestDTO request = new OrderRequestDTO();
+        request.setCustomerId(1L);
+        request.setStaffCode("INVALID");
+
+        when(customerRepo.findByCustomerId(1L)).thenReturn(Optional.of(activeCustomer));
+        when(staffRepo.findByStaffCode("INVALID")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> orderService.placeOrder(request))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+        verify(orderRepo, never()).save(any());
+    }
+
+    @Test
+    void getOrderById_ThrowsResourceNotFound_WhenOrderDoesNotExist() {
+        when(orderRepo.findByIdWithDetails(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> orderService.getOrderById(999L))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+}
+</file>
+
+<file path="src/test/java/com/java/spring_boot_practice/services/impl/ProductServiceImplTest.java">
+package com.java.spring_boot_practice.services.impl;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+import com.java.spring_boot_practice.DTOs.responses.PageResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.ProductResponseDTO;
+import com.java.spring_boot_practice.exceptions.GeneralException;
+import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
+import com.java.spring_boot_practice.mappers.ProductMapper;
+import com.java.spring_boot_practice.models.Product;
+import com.java.spring_boot_practice.repositories.ProductRepo;
+import com.java.spring_boot_practice.repositories.ProductTypeRepo;
+
+@ExtendWith(MockitoExtension.class)
+class ProductServiceImplTest {
+
+    @Mock
+    private ProductRepo productRepo;
+    @Mock
+    private ProductTypeRepo productTypeRepo;
+    @Mock
+    private ProductMapper productMapper;
+
+    @InjectMocks
+    private ProductServiceImpl productService;
+
+    @Test
+    void getProductPaged_ReturnsOneBasedPageMetadata() {
+        Product p = new Product();
+        p.setProdId(1L);
+        p.setProdCode("P01");
+        p.setProdName("Laptop Dell XPS 13");
+        p.setPrice(BigDecimal.valueOf(28_000_000));
+
+        ProductResponseDTO dto = new ProductResponseDTO();
+        dto.setProdCode("P01");
+        dto.setProdName("Laptop Dell XPS 13");
+
+        Page<Product> pageResult = new PageImpl<>(List.of(p), PageRequest.of(0, 10), 25);
+        when(productRepo.findByIsActiveTrue(any(Pageable.class))).thenReturn(pageResult);
+        when(productMapper.toProductResponseDTO(p)).thenReturn(dto);
+
+        PageResponseDTO<ProductResponseDTO> res = productService.getProductPaged(1, 10, "price", "desc", null);
+
+        assertThat(res.getPage()).isEqualTo(1);
+        assertThat(res.getSize()).isEqualTo(10);
+        assertThat(res.getTotalElements()).isEqualTo(25);
+        assertThat(res.getTotalPages()).isEqualTo(3);
+        assertThat(res.getHasNext()).isTrue();
+        assertThat(res.getHasPrevious()).isFalse();
+        assertThat(res.getItems()).hasSize(1);
+    }
+
+    @Test
+    void getProductPaged_WithKeyword_CallsSearchMethod() {
+        Page<Product> emptyPage = new PageImpl<>(List.of(), PageRequest.of(0, 5), 0);
+        when(productRepo.findByIsActiveTrueAndProdNameContainingIgnoreCase(eq("macbook"), any(Pageable.class)))
+                .thenReturn(emptyPage);
+
+        PageResponseDTO<ProductResponseDTO> res = productService.getProductPaged(1, 5, "prodName", "asc", " macbook ");
+
+        assertThat(res.getItems()).isEmpty();
+        verify(productRepo).findByIsActiveTrueAndProdNameContainingIgnoreCase(eq("macbook"), any(Pageable.class));
+    }
+
+    @Test
+    void getProductPaged_ThrowsGeneralException_WhenSortByInvalid() {
+        assertThatThrownBy(() -> productService.getProductPaged(1, 10, "invalidColumn", "asc", null))
+                .isInstanceOf(GeneralException.class);
+    }
+
+    @Test
+    void deleteProduct_SoftDeletesActiveProduct() {
+        Product p = new Product();
+        p.setProdCode("P01");
+        p.setIsActive(true);
+
+        when(productRepo.findByProductCodeWithLock("P01")).thenReturn(Optional.of(p));
+
+        productService.deleteProduct("P01");
+
+        assertThat(p.getIsActive()).isFalse();
+        verify(productRepo).save(p);
+    }
+
+    @Test
+    void deleteProduct_ThrowsNotFound_WhenCodeMissing() {
+        when(productRepo.findByProductCodeWithLock("P99")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> productService.deleteProduct("P99"))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+}
+</file>
+
+<file path="src/test/java/com/java/spring_boot_practice/validators/StrongPasswordValidatorTest.java">
+package com.java.spring_boot_practice.validators;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+// @ExtendWith(MockitoExtension.class)
+public class StrongPasswordValidatorTest {
+
+    private StrongPasswordValidator validator;
+
+    @BeforeEach
+    void setup() throws NoSuchFieldException {
+        validator = new StrongPasswordValidator();
+        StrongPassword annotation = DummyDto.class.getDeclaredField("password").getAnnotation(StrongPassword.class);
+        validator.initialize(annotation);
+    }
+
+    private static class DummyDto {
+        @StrongPassword
+        String password;
+    }
+
+    @Test
+    void isValid_ReturnsTrue_ForStrongPassword() {
+        assertThat(validator.isValid("Admin@123", null)).isTrue();
+    }
+
+    @Test
+    void isInValid_ReturnsFalse_ForWeakPassword() {
+        assertThat(validator.isValid("admin", null)).isFalse();
+        assertThat(validator.isValid("admin1234", null)).isFalse();
+        assertThat(validator.isValid("admin#", null)).isFalse();
+    }
+
+}
+</file>
+
+<file path="src/test/java/com/java/spring_boot_practice/SpringBootPracticeApplicationTests.java">
+package com.java.spring_boot_practice;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class SpringBootPracticeApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Configs/JwtACConfiguration.java">
+package com.java.spring_boot_practice.Configs;
+
+import java.util.List;
+
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.stereotype.Component;
+
+import com.java.spring_boot_practice.Enums.Role;
+
+@Component
+public class JwtACConfiguration {
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtAuthenticationConverter authoritiesConverter = new JwtAuthenticationConverter();
+        authoritiesConverter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            String roleName = jwt.getClaimAsString("role");
+            if (roleName == null || roleName.isBlank()) {
+                return List.of();
+            }
+            try {
+                return Role.valueOf(roleName.toUpperCase()).getGrantedAuthorities();
+            } catch (IllegalArgumentException e) {
+                return List.of();
+            }
+        });
+        return authoritiesConverter;
+
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Configs/JwtDecoderConfiguration.java">
+package com.java.spring_boot_practice.Configs;
+
+import java.nio.charset.StandardCharsets;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.stereotype.Component;
+
+import com.java.spring_boot_practice.services.JwtServices;
+
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+public class JwtDecoderConfiguration implements JwtDecoder {
+
+    private final JwtServices jwtServices;
+    private NimbusJwtDecoder nimbusJwtDecoder;
+
+    @Value("${jwt.secret-key}")
+    private String secretKey;
+
+    @PostConstruct
+    public void init() {
+        SecretKey secretKeySpec = new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), "HS512");
+        this.nimbusJwtDecoder = NimbusJwtDecoder.withSecretKey(secretKeySpec)
+                .macAlgorithm(MacAlgorithm.HS512)
+                .build();
+    }
+
+    @Override
+    public Jwt decode(String token) throws JwtException {
+        if (!jwtServices.verifyAccessToken(token)) {
+            throw new JwtException("Invalid or expired token");
+        }
+        return nimbusJwtDecoder.decode(token);
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/controllers/AdminController.java">
+package com.java.spring_boot_practice.controllers;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.java.spring_boot_practice.DTOs.requests.manager.AdminUserCreateRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.services.UserServices;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/v1/admin")
+@RequiredArgsConstructor
+public class AdminController {
+    private final UserServices userServices;
+
+    @PostMapping("/user")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserResponseDTO> createUser(
+            @Valid @RequestBody AdminUserCreateRequestDTO adminUserCreateRequestDTO) {
+        UserResponseDTO user = userServices.createUserForAdmin(adminUserCreateRequestDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/manager/AdminUserCreateRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests.manager;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class AdminUserCreateRequestDTO {
+    @NotBlank
+    private String fullName;
+    @NotBlank
+    private String userName;
+    @NotBlank
+    private String userPassword;
+    @Email
+    private String email;
+    @NotBlank
+    private String userRole;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/AuthRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import com.java.spring_boot_practice.validators.StrongPassword;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class AuthRequestDTO {
+    @NotBlank
+    private String userName;
+    @NotBlank
+    private String userPassword;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/LogoutRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class LogoutRequestDTO {
+    @NotBlank(message = "Refresh token must not be blank")
+    private String refreshToken;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/StaffRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import java.io.Serializable;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class StaffRequestDTO implements Serializable {
+    @NotBlank(message = "Staff code must not be blank")
+    private String staffCode;
+    @NotBlank(message = "Staff name must not be blank")
+    private String staffName;
+    @NotNull
+    private Long departmentId;
+    @NotNull
+    private Long userId;
+    private Long managerId;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/UserRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import com.java.spring_boot_practice.validators.StrongPassword;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class UserRequestDTO {
+    @NotBlank
+    private String fullName;
+    @NotBlank
+    private String userName;
+    @NotBlank
+    @StrongPassword
+    private String userPassword;
+    @NotBlank
+    @Email
+    private String email;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Enums/Permission.java">
+package com.java.spring_boot_practice.Enums;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+@Getter
+@AllArgsConstructor
+public enum Permission {
+    // Order
+    ORDER_READ("order:read"),
+    ORDER_CREATE("order:create"),
+    ORDER_DELETE("order:delete"),
+    ORDER_UPDATE("order:update"),
+
+    // Staff
+    STAFF_READ("staff:read"),
+    STAFF_CREATE("staff:create"),
+    STAFF_UPDATE("staff:update"),
+    STAFF_DELETE("staff:delete"),
+
+    // User
+    USER_READ("user:read"),
+    USER_CREATE("user:create"),
+    USER_UPDATE("user:update"),
+    USER_DELETE("user:delete"),
+
+    // Product
+    PRODUCT_READ("product:read"),
+    PRODUCT_CREATE("product:create"),
+    PRODUCT_UPDATE("product:update"),
+    PRODUCT_DELETE("product:delete"),
+
+    // Customer
+    CUSTOMER_READ("customer:read"),
+    CUSTOMER_CREATE("customer:create"),
+    CUSTOMER_UPDATE("customer:update"),
+    CUSTOMER_DELETE("customer:delete");
+
+    private final String value;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Enums/Role.java">
+package com.java.spring_boot_practice.Enums;
+
+import static com.java.spring_boot_practice.Enums.Permission.*;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public enum Role {
+    CUSTOMER(Set.of(
+            ORDER_CREATE, ORDER_READ, ORDER_DELETE, ORDER_UPDATE,
+            PRODUCT_READ
+    )),
+
+    STAFF(Set.of(
+            ORDER_CREATE, ORDER_READ,
+            STAFF_READ,
+            PRODUCT_UPDATE, PRODUCT_DELETE, PRODUCT_CREATE, PRODUCT_READ,
+            CUSTOMER_READ, CUSTOMER_CREATE, CUSTOMER_UPDATE
+    )),
+
+    MANAGER(Set.of(
+            STAFF_CREATE, STAFF_DELETE, STAFF_UPDATE, STAFF_READ,
+            ORDER_CREATE, ORDER_READ, ORDER_DELETE, ORDER_UPDATE,
+            PRODUCT_UPDATE, PRODUCT_DELETE, PRODUCT_CREATE, PRODUCT_READ,
+            CUSTOMER_READ, CUSTOMER_CREATE, CUSTOMER_UPDATE, CUSTOMER_DELETE
+    )),
+
+    ADMIN(Set.of(
+            USER_CREATE, USER_UPDATE, USER_READ, USER_DELETE
+    ));
+
+    private final Set<Permission> permissions;
+
+    public Collection<GrantedAuthority> getGrantedAuthorities() {
+        List<GrantedAuthority> authorities = this.permissions.stream()
+                .map(p -> (GrantedAuthority) new SimpleGrantedAuthority(p.getValue()))
+                .collect(Collectors.toList());
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + this.name()));
+        return authorities;
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/mappers/OrderMapper.java">
+package com.java.spring_boot_practice.mappers;
+
+import java.math.BigDecimal;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import com.java.spring_boot_practice.DTOs.responses.OrderItemsResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.OrderResponseDTO;
+import com.java.spring_boot_practice.models.Eorder;
+import com.java.spring_boot_practice.models.OrderDetail;
+
+@Mapper(componentModel = "spring")
+public interface OrderMapper {
+
+    @Mapping(source = "customer.customerName", target = "customerName")
+    @Mapping(source = "orderDetails", target = "items")
+    @Mapping(target = "totalPriceOfOrder", expression = "java(calculateTotal(eorder))")
+    @Mapping(source = "status", target = "status")
+    @Mapping(source = "staff.staffName", target = "staffName")
+    OrderResponseDTO toOrderResponseDTO(Eorder eorder);
+
+    @Mapping(source = "product.prodName", target = "prodName")
+    @Mapping(target = "total", expression = "java(detail.getUnitPrice().multiply(java.math.BigDecimal.valueOf(detail.getQuantity())))")
+    OrderItemsResponseDTO toOrderItemsResponseDTO(OrderDetail detail);
+
+    default BigDecimal calculateTotal(Eorder eorder) {
+        if (eorder.getOrderDetails() == null) {
+            return BigDecimal.ZERO;
+        }
+        return eorder.getOrderDetails().stream()
+                .map(d -> d.getUnitPrice().multiply(BigDecimal.valueOf(d.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/Customer.java">
+package com.java.spring_boot_practice.models;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.*;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
+@Getter
+@Entity
+@Table(name = "customer")
+public class Customer {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long customerId;
+    private String customerCode;
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+    private String customerName;
+    private String customerAddress;
+    private Boolean isActive = true;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/Product.java">
+package com.java.spring_boot_practice.models;
+
+import java.math.BigDecimal;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.*;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Setter
+@Getter
+@Table(name = "product")
+
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long prodId;
+    private String prodCode;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "prod_type_id")
+    private ProductType productType;
+    private String prodName;
+    private int stock;
+    private BigDecimal price;
+    private Boolean isActive = true;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/PurchaseDetail.java">
+package com.java.spring_boot_practice.models;
+
+import java.math.BigDecimal;
+
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.Table;
+import lombok.*;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Setter
+@Getter
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Table(name = "purchase_detail")
+public class PurchaseDetail {
+    @EmbeddedId
+    @EqualsAndHashCode.Include
+    @Builder.Default
+    private PurchaseDetailId id = new PurchaseDetailId();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("purchaseReceiptId")
+    @JoinColumn(name = "purchase_receipt_id")
+    private PurchaseReceipt purchaseReceipt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "prod_id")
+    @MapsId("prodId")
+    private Product product;
+    private int quantity;
+    private BigDecimal price;
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/RedisToken.java">
+package com.java.spring_boot_practice.models;
+
+import java.util.concurrent.TimeUnit;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.redis.core.RedisHash;
+import org.springframework.data.redis.core.TimeToLive;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Setter
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@RedisHash("jwt_token")
+@Builder
+public class RedisToken {
+    @Id
+    private String jwtId;
+    // @Indexed
+    // private String userCode;
+    @TimeToLive(unit = TimeUnit.SECONDS)
+    private Long ttl;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/Shipment.java">
+package com.java.spring_boot_practice.models;
+
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.*;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Setter
+@Getter
+@Table(name = "shipment")
+public class Shipment {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long shipmentId;
+    private String shipmentCode;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
+    private Eorder eorder;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_id")
+    private Staff staff;
+
+    private enum InnerShipment {
+        delivered, shipping, returned, cancelled
+
+    };
+
+    @Enumerated(EnumType.STRING)
+    private InnerShipment status;
+    private LocalDateTime deliveredAt;
+    private LocalDateTime ShippedAt;
+    private String description;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/Staff.java">
+package com.java.spring_boot_practice.models;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+
+@RequiredArgsConstructor
+@Entity
+@Getter
+@Setter
+@Table(name = "Staff")
+public class Staff {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long staffId;
+    private String staffCode;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
+    private Department department;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+    private Long managerId;
+
+    private String staffName;
+    private Boolean isActive = true;
+
+    // public Staff() {
+    // };
+
+    // public Staff(Long staffId, String staffCode, Department department, Long
+    // managerId, String staffName) {
+    // this.staffId = staffId;
+    // this.staffCode = staffCode;
+    // this.department = department;
+    // this.managerId = managerId;
+    // this.staffName = staffName;
+    // }
+
+    // public Long getStaffId() {
+    // return staffId;
+    // }
+
+    // public void setStaffId(Long staffId) {
+    // this.staffId = staffId;
+    // }
+
+    // public String getStaffCode() {
+    // return staffCode;
+    // }
+
+    // public void setStaffCode(String staffCode) {
+    // this.staffCode = staffCode;
+    // }
+
+    // public Department getDepartment() {
+    // return department;
+    // }
+
+    // public void setDepartment(Department department) {
+    // this.department = department;
+    // }
+
+    // public Long getManagerId() {
+    // return managerId;
+    // }
+
+    // public void setManagerId(Long managerId) {
+    // this.managerId = managerId;
+    // }
+
+    // public String getStaffName() {
+    // return staffName;
+    // }
+
+    // public void setStaffName(String staffName) {
+    // this.staffName = staffName;
+    // };
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/repositories/CustomerRepo.java">
+package com.java.spring_boot_practice.repositories;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.java.spring_boot_practice.models.Customer;
+
+public interface CustomerRepo extends JpaRepository<Customer, Long> {
+    Optional<Customer> findByCustomerId(Long customerId);
+
+    Optional<Customer> findByCustomerCode(String customerCode);
+
+    @Override
+    @EntityGraph(attributePaths = { "user" })
+    List<Customer> findAll();
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/repositories/ProductRepo.java">
+package com.java.spring_boot_practice.repositories;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.java.spring_boot_practice.models.Product;
+
+import jakarta.persistence.LockModeType;
+
+public interface ProductRepo extends JpaRepository<Product, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Product p WHERE p.prodId = :id")
+    Optional<Product> findByProductIdWithLock(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Product p WHERE p.prodCode = :code")
+    Optional<Product> findByProductCodeWithLock(@Param("code") String code);
+
+    boolean existsByProdCode(String prodCode);
+
+    @Override
+    @EntityGraph(attributePaths = { "productType" })
+    List<Product> findAll();
+
+    @EntityGraph(attributePaths = { "productType" })
+    Page<Product> findByIsActiveTrue(Pageable pageable);
+
+    @EntityGraph(attributePaths = { "productType" })
+    Page<Product> findByIsActiveTrueAndProdNameContainingIgnoreCase(String keyword, Pageable pageable);
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/repositories/RedisRepo.java">
+package com.java.spring_boot_practice.repositories;
+
+import org.springframework.data.repository.CrudRepository;
+
+import com.java.spring_boot_practice.models.RedisToken;
+
+public interface RedisRepo extends CrudRepository<RedisToken, String> {
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/repositories/StaffRepo.java">
+package com.java.spring_boot_practice.repositories;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.java.spring_boot_practice.models.Staff;
+
+public interface StaffRepo extends JpaRepository<Staff, Long> {
+    @Override
+    @EntityGraph(attributePaths = { "department", "user" })
+    List<Staff> findAll();
+
+    Optional<Staff> findByStaffCode(String staffCode);
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/repositories/UserRepo.java">
+package com.java.spring_boot_practice.repositories;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.java.spring_boot_practice.models.User;
+import java.util.List;
+import java.util.Optional;
+
+public interface UserRepo extends JpaRepository<User, Long> {
+    List<User> findAll();
+
+    Optional<User> findByUserId(Long userId);
+
+    Optional<User> findByUserName(String userName);
+
+    Optional<User> findByEmail(String email);
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/AuthServices.java">
+package com.java.spring_boot_practice.services;
+
+import com.java.spring_boot_practice.DTOs.requests.AuthRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.LogoutRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.RefreshTokenDTO;
+import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.AuthReponseDTO;
+
+public interface AuthServices {
+
+    AuthReponseDTO login(AuthRequestDTO authRequestDTO);
+
+    UserResponseDTO register(UserRequestDTO userRequestDTO);
+
+    void logout(String accessToken, LogoutRequestDTO logoutRequestDTO);
+
+    AuthReponseDTO refreshToken(RefreshTokenDTO refreshTokenDTO);
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/JwtServices.java">
+package com.java.spring_boot_practice.services;
+
+import java.text.ParseException;
+import java.time.Duration;
+import java.util.Date;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.java.spring_boot_practice.DTOs.JwtInfo;
+import com.java.spring_boot_practice.DTOs.TokenPayload;
+import com.java.spring_boot_practice.exceptions.UnauthorizedException;
+import com.java.spring_boot_practice.models.User;
+import com.java.spring_boot_practice.repositories.RedisRepo;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jose.Payload;
+import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jose.crypto.MACVerifier;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class JwtServices {
+    private final RedisRepo redisRepo;
+
+    @Value("${jwt.secret-key}")
+    private String secretKey;
+
+    public TokenPayload generateToken(User user, Boolean isRefresh) {
+        Date issueTime = new Date();
+        long durationSeconds = Boolean.TRUE.equals(isRefresh) ? Duration.ofMinutes(10).toSeconds()
+                : Duration.ofMinutes(5).toSeconds();
+        Date expiredTime = Date.from(issueTime.toInstant().plusSeconds(durationSeconds));
+        String jwtId = (Boolean.TRUE.equals(isRefresh) ? "rt:" : "at:") + UUID.randomUUID();
+
+        JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder().subject(user.getUserName()).jwtID(jwtId)
+                .issueTime(issueTime).expirationTime(expiredTime)
+                .claim("type", Boolean.TRUE.equals(isRefresh) ? "REFRESH" : "ACCESS")
+                .claim("role", user.getUserRole().toUpperCase()).build();
+
+        JWSObject jwsObject = new JWSObject(new JWSHeader(JWSAlgorithm.HS512),
+                new Payload(jwtClaimsSet.toJSONObject()));
+        try {
+            jwsObject.sign(new MACSigner(secretKey));
+        } catch (JOSEException e) {
+            throw new RuntimeException("Failed to sign JWT", e);
+        }
+
+        return TokenPayload.builder().token(jwsObject.serialize()).expiredTime(expiredTime).jwtId(jwtId).build();
+    }
+
+    public boolean verifyAccessToken(String token) {
+        try {
+            SignedJWT signedJWT = SignedJWT.parse(token);
+            if (!signedJWT.verify(new MACVerifier(secretKey))) {
+                return false;
+            }
+            JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
+            Date expirationTime = claims.getExpirationTime();
+            String jwtId = claims.getJWTID();
+            String jwtType = claims.getClaimAsString("type");
+
+            if (!"ACCESS".equals(jwtType) || expirationTime == null || expirationTime.before(new Date())
+                    || jwtId == null) {
+                return false;
+            }
+            return redisRepo.findById(jwtId).isEmpty();
+        } catch (ParseException | JOSEException e) {
+            return false;
+        }
+    }
+
+    public JwtInfo parseAndVerifySignatureAllowExpired(String token, String expectedType) {
+        try {
+            SignedJWT signedJWT = SignedJWT.parse(token);
+            if (!signedJWT.verify(new MACVerifier(secretKey))) {
+                throw new UnauthorizedException("Invalid token signature");
+            }
+            JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
+            String jwtType = claims.getClaimAsString("type");
+            if (!expectedType.equals(jwtType)) {
+                throw new UnauthorizedException("Invalid token type");
+            }
+            return JwtInfo.builder().jwtId(claims.getJWTID()).type(jwtType).userName(claims.getSubject())
+                    .issueTime(claims.getIssueTime()).expiredTime(claims.getExpirationTime()).build();
+        } catch (ParseException | JOSEException e) {
+            throw new UnauthorizedException("Malformed token");
+        }
+    }
+
+    public JwtInfo parseAndVerifyRefreshToken(String token) {
+        JwtInfo jwtInfo = parseAndVerifySignatureAllowExpired(token, "REFRESH");
+        if (jwtInfo.getExpiredTime() == null || jwtInfo.getExpiredTime().before(new Date())) {
+            throw new UnauthorizedException("Refresh token expired");
+        }
+        return jwtInfo;
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/StaffServices.java">
+package com.java.spring_boot_practice.services;
+
+import java.util.List;
+
+import com.java.spring_boot_practice.DTOs.requests.StaffRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.StaffResponseDTO;
+
+public interface StaffServices {
+    List<StaffResponseDTO> getAllStaffs();
+
+    StaffResponseDTO getByStaffCode(String code);
+
+    StaffResponseDTO createStaff(StaffRequestDTO staffRequestDto);
+
+    void deleteStaff(String staffCode);
+
+    void patchStaff(String staffCode, StaffRequestDTO staffRequestDto);
+
+    void updateStaff(String staffCode, StaffRequestDTO staffRequestDto);
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/testpipeline/inject.java">
+// package com.java.spring_boot_practice.testpipeline;
+
+// import lombok.RequiredArgsConstructor;
+
+// @RequiredArgsConstructor
+// public class inject {
+// i
+// private final pipeline pipeline;
+// public String name = "Phong";
+// pipeline pipeline2 = new pipeline(name);
+// }
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/testpipeline/pipeline.java">
+package com.java.spring_boot_practice.testpipeline;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class pipeline {
+    private String name;
+
+    public pipeline(String name, double discountPercent) {
+        this.name = name + discountPercent;
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/validators/StrongPassword.java">
+package com.java.spring_boot_practice.validators;
+
+import java.lang.annotation.*;
+
+import jakarta.validation.Constraint;
+import jakarta.validation.Payload;
+
+@Documented
+@Constraint(validatedBy = StrongPasswordValidator.class)
+@Target({ ElementType.FIELD, ElementType.PARAMETER })
+@Retention(RetentionPolicy.RUNTIME)
+//test for pipeline
+public @interface StrongPassword {
+    String message() default "Password must be at least 8 characters";
+
+    int minLength() default 8;
+
+    Class<?>[] groups() default {};
+
+    Class<? extends Payload>[] payload() default {};
+
+}
+</file>
+
+<file path="src/main/resources/application.yaml">
+server:
+  port: 8000
+
+spring:
+  application:
+    name: spring_boot_practice
+  config:
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: ${DB_URL}
+    username: postgres
+    password: ${DB_PASSWORD}
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+jwt:
+  secret-key: ${APP_SECRET_KEY}
+data:
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+</file>
+
+<file path="src/test/java/com/java/spring_boot_practice/services/impl/AuthServiceImplTest.java">
+package com.java.spring_boot_practice.services.impl;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Date;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import com.java.spring_boot_practice.DTOs.JwtInfo;
+import com.java.spring_boot_practice.DTOs.TokenPayload;
+import com.java.spring_boot_practice.DTOs.requests.AuthRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.LogoutRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.RefreshTokenDTO;
+import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.AuthReponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.exceptions.DuplicateResourceException;
+import com.java.spring_boot_practice.exceptions.UnauthorizedException;
+import com.java.spring_boot_practice.mappers.UserMapper;
+import com.java.spring_boot_practice.models.RedisToken;
+import com.java.spring_boot_practice.models.User;
+import com.java.spring_boot_practice.repositories.RedisRepo;
+import com.java.spring_boot_practice.repositories.UserRepo;
+import com.java.spring_boot_practice.services.JwtServices;
+
+@ExtendWith(MockitoExtension.class)
+class AuthServiceImplTest {
+
+    @Mock
+    private UserRepo userRepo;
+    @Mock
+    private PasswordEncoder passwordEncoder;
+    @Mock
+    private UserMapper userMapper;
+    @Mock
+    private JwtServices jwtServices;
+    @Mock
+    private RedisRepo redisRepo;
+
+    @InjectMocks
+    private AuthServiceImpl authService;
+
+    private User activeUser;
+
+    @BeforeEach
+    void setUp() {
+        activeUser = new User();
+        activeUser.setUserId(1L);
+        activeUser.setUserName("phong");
+        activeUser.setEmail("phong@example.com");
+        activeUser.setUserPasswordHash("$2a$10$hashedPassword");
+        activeUser.setUserRole("CUSTOMER");
+        activeUser.setUserStatus("ACTIVE");
+    }
+
+    @Test
+    void login_Success_ReturnsTokensAndStoresRefreshWhitelist() {
+        AuthRequestDTO req = new AuthRequestDTO();
+        req.setUserName(" phong ");
+        req.setUserPassword("123456");
+
+        Date future = new Date(System.currentTimeMillis() + 600_000);
+        TokenPayload accessPayload = TokenPayload.builder().token("acc-token").jwtId("at:1").expiredTime(future)
+                .build();
+        TokenPayload refreshPayload = TokenPayload.builder().token("ref-token").jwtId("rt:1").expiredTime(future)
+                .build();
+
+        when(userRepo.findByUserName("phong")).thenReturn(Optional.of(activeUser));
+        when(passwordEncoder.matches("123456", activeUser.getUserPasswordHash())).thenReturn(true);
+        when(jwtServices.generateToken(activeUser, false)).thenReturn(accessPayload);
+        when(jwtServices.generateToken(activeUser, true)).thenReturn(refreshPayload);
+
+        AuthReponseDTO res = authService.login(req);
+
+        assertThat(res.getAccessToken()).isEqualTo("acc-token");
+        assertThat(res.getRefreshToken()).isEqualTo("ref-token");
+        verify(redisRepo).save(any(RedisToken.class));
+    }
+
+    @Test
+    void login_ThrowsUnauthorized_WhenPasswordWrong() {
+        AuthRequestDTO req = new AuthRequestDTO();
+        req.setUserName("phong");
+        req.setUserPassword("wrong");
+
+        when(userRepo.findByUserName("phong")).thenReturn(Optional.of(activeUser));
+        when(passwordEncoder.matches("wrong", activeUser.getUserPasswordHash())).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.login(req)).isInstanceOf(UnauthorizedException.class);
+        verify(redisRepo, never()).save(any());
+    }
+
+    @Test
+    void login_ThrowsDisabled_WhenUserInactive() {
+        activeUser.setUserStatus("INACTIVE");
+        AuthRequestDTO req = new AuthRequestDTO();
+        req.setUserName("phong");
+        req.setUserPassword("123456");
+
+        when(userRepo.findByUserName("phong")).thenReturn(Optional.of(activeUser));
+        when(passwordEncoder.matches("123456", activeUser.getUserPasswordHash())).thenReturn(true);
+
+        assertThatThrownBy(() -> authService.login(req)).isInstanceOf(DisabledException.class);
+    }
+
+    @Test
+    void register_Success_CreatesCustomerWithEncodedPassword() {
+        UserRequestDTO req = new UserRequestDTO();
+        req.setFullName("Dang Huy Phong");
+        req.setUserName(" newuser ");
+        req.setEmail(" NewUser@Example.com ");
+        req.setUserPassword("secret");
+
+        User mappedUser = new User();
+        UserResponseDTO responseDTO = new UserResponseDTO();
+        responseDTO.setUserName("newuser");
+        responseDTO.setUserRole("CUSTOMER");
+
+        when(userRepo.findByUserName("newuser")).thenReturn(Optional.empty());
+        when(userRepo.findByEmail("newuser@example.com")).thenReturn(Optional.empty());
+        when(passwordEncoder.encode("secret")).thenReturn("encoded-secret");
+        when(userMapper.toUser(req)).thenReturn(mappedUser);
+        when(userMapper.toUserResponseDto(mappedUser)).thenReturn(responseDTO);
+
+        UserResponseDTO actual = authService.register(req);
+
+        assertThat(actual.getUserName()).isEqualTo("newuser");
+        assertThat(mappedUser.getEmail()).isEqualTo("newuser@example.com");
+        assertThat(mappedUser.getUserPasswordHash()).isEqualTo("encoded-secret");
+        assertThat(mappedUser.getUserRole()).isEqualTo("CUSTOMER");
+        verify(userRepo).save(mappedUser);
+    }
+
+    @Test
+    void register_ThrowsDuplicate_WhenUsernameTaken() {
+        UserRequestDTO req = new UserRequestDTO();
+        req.setUserName("phong");
+        req.setEmail("other@example.com");
+
+        when(userRepo.findByUserName("phong")).thenReturn(Optional.of(activeUser));
+
+        assertThatThrownBy(() -> authService.register(req)).isInstanceOf(DuplicateResourceException.class);
+        verify(userRepo, never()).save(any());
+    }
+
+    @Test
+    void refreshToken_ThrowsUnauthorized_WhenRevokedFromRedis() {
+        RefreshTokenDTO dto = new RefreshTokenDTO();
+        dto.setRefreshToken("ref-token");
+
+        JwtInfo jwtInfo = JwtInfo.builder().jwtId("rt:1").userName("phong").type("REFRESH")
+                .expiredTime(new Date(System.currentTimeMillis() + 60_000)).build();
+
+        when(jwtServices.parseAndVerifyRefreshToken("ref-token")).thenReturn(jwtInfo);
+        when(userRepo.findByUserName("phong")).thenReturn(Optional.of(activeUser));
+        when(redisRepo.findById("rt:1")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> authService.refreshToken(dto)).isInstanceOf(UnauthorizedException.class);
+    }
+
+    @Test
+    void logout_DeletesRefreshTokenAndBlacklistsActiveAccessToken() {
+        LogoutRequestDTO dto = new LogoutRequestDTO();
+        dto.setRefreshToken("ref-token");
+
+        Date future = new Date(System.currentTimeMillis() + 120_000);
+        JwtInfo refreshInfo = JwtInfo.builder().jwtId("rt:1").type("REFRESH").expiredTime(future).build();
+        JwtInfo accessInfo = JwtInfo.builder().jwtId("at:1").type("ACCESS").expiredTime(future).build();
+
+        when(jwtServices.parseAndVerifySignatureAllowExpired("ref-token", "REFRESH")).thenReturn(refreshInfo);
+        when(jwtServices.parseAndVerifySignatureAllowExpired("acc-token", "ACCESS")).thenReturn(accessInfo);
+
+        authService.logout("acc-token", dto);
+
+        verify(redisRepo).deleteById("rt:1");
+        verify(redisRepo).save(any(RedisToken.class));
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/Configs/SecurityConfig.java">
+package com.java.spring_boot_practice.Configs;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import lombok.RequiredArgsConstructor;
+
+@EnableMethodSecurity
+@Configuration
+@RequiredArgsConstructor
+public class SecurityConfig {
+    private final JwtDecoderConfiguration jwtDecoderConfiguration;
+    private final JwtACConfiguration jwtACConfiguration;
+
+    private static final String[] PUBLIC_ENDPOINTS = {
+            "/api/v1/auth/login",
+            "/api/v1/auth/register",
+            "/api/v1/auth/refresh",
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html"
+    };
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        .anyRequest().authenticated()
+                )
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwtConfigurer -> jwtConfigurer
+                                .decoder(jwtDecoderConfiguration)
+                                .jwtAuthenticationConverter(jwtACConfiguration.jwtAuthenticationConverter())
+                        )
+                );
+
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    private SecurityScheme createAPIKeyScheme() {
+        return new SecurityScheme()
+                .type(SecurityScheme.Type.HTTP)
+                .bearerFormat("JWT")
+                .scheme("bearer");
+    }
+
+    @Bean
+    public OpenAPI openAPI() {
+        return new OpenAPI()
+                .addSecurityItem(new SecurityRequirement().addList("Bearer Authentication"))
+                .components(new Components().addSecuritySchemes("Bearer Authentication", createAPIKeyScheme()));
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/controllers/AuthController.java">
+package com.java.spring_boot_practice.controllers;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.java.spring_boot_practice.DTOs.requests.AuthRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.LogoutRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.RefreshTokenDTO;
+import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.AuthReponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.services.AuthServices;
+
+import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
+public class AuthController {
+    private final AuthServices authServices;
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthReponseDTO> login(@Valid @RequestBody AuthRequestDTO authRequestDTO) {
+        AuthReponseDTO logged = authServices.login(authRequestDTO);
+        return ResponseEntity.status(HttpStatus.OK).body(logged);
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<UserResponseDTO> register(@Valid @RequestBody UserRequestDTO userRequestDTO) {
+        UserResponseDTO registered = authServices.register(userRequestDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(registered);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @Parameter(hidden = true) @RequestHeader("Authorization") String authHeader,
+            @Valid @RequestBody LogoutRequestDTO logoutRequestDTO) {
+        String token = authHeader.startsWith("Bearer ") ? authHeader.substring(7).trim() : authHeader.trim();
+        authServices.logout(token, logoutRequestDTO);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthReponseDTO> refreshToken(@Valid @RequestBody RefreshTokenDTO refreshTokenDTO) {
+        return ResponseEntity.status(HttpStatus.OK).body(authServices.refreshToken(refreshTokenDTO));
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/controllers/OrderController.java">
+package com.java.spring_boot_practice.controllers;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.java.spring_boot_practice.DTOs.requests.OrderRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.OrderResponseDTO;
+import com.java.spring_boot_practice.services.OrderServices;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/order")
+public class OrderController {
+    private final OrderServices orderServices;
+
+    @GetMapping()
+    @PreAuthorize("hasAuthority('order:read')")
+    public ResponseEntity<List<OrderResponseDTO>> getAllOrders() {
+        List<OrderResponseDTO> orders = orderServices.getAllOrders();
+        return ResponseEntity.status(HttpStatus.OK).body(orders);
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('order:read')")
+    public ResponseEntity<OrderResponseDTO> getOrderById(@PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.OK).body(orderServices.getOrderById(id));
+    }
+
+    @PostMapping("/place")
+    @PreAuthorize("hasAuthority('order:create')")
+    public ResponseEntity<OrderResponseDTO> placeOrder(@Valid @RequestBody OrderRequestDTO orderRequestDTO) {
+        // TODO: process POST request
+        OrderResponseDTO placedOrder = orderServices.placeOrder(orderRequestDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(placedOrder);
+
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/controllers/StaffController.java">
+package com.java.spring_boot_practice.controllers;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.java.spring_boot_practice.DTOs.requests.StaffRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.StaffResponseDTO;
+import com.java.spring_boot_practice.services.StaffServices;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+@RestController
+@RequestMapping("/api/v1/staff")
+@RequiredArgsConstructor
+public class StaffController {
+    private final StaffServices staffService;
+
+    @GetMapping()
+    @PreAuthorize("hasRole('MANAGER')")
+    public ResponseEntity<List<StaffResponseDTO>> getAllStaffs() {
+        List<StaffResponseDTO> staffs = staffService.getAllStaffs();
+        return ResponseEntity.ok(staffs);
+    }
+
+    @GetMapping("/{code}")
+    @PreAuthorize("hasAuthority('staff:read')")
+    public ResponseEntity<StaffResponseDTO> getByStaffCode(@PathVariable String code) {
+        StaffResponseDTO staff = staffService.getByStaffCode(code);
+        return ResponseEntity.ok(staff);
+    }
+
+    @PostMapping()
+    @PreAuthorize("hasAuthority('staff:create')")
+    public ResponseEntity<StaffResponseDTO> createStaff(@Valid @RequestBody StaffRequestDTO request) {
+        StaffResponseDTO createdStaff = staffService.createStaff(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdStaff);
+    }
+
+    @PatchMapping("/{code}")
+    @PreAuthorize("hasAuthority('staff:update')")
+    public ResponseEntity patchStaff(@PathVariable String code, @RequestBody StaffRequestDTO request) {
+        staffService.patchStaff(code, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{code}")
+    @PreAuthorize("hasAuthority('staff:update')")
+    public ResponseEntity updateStaff(@PathVariable String code, @RequestBody StaffRequestDTO request) {
+        staffService.updateStaff(code, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{code}")
+    @PreAuthorize("hasAuthority('staff:delete')")
+    public ResponseEntity deleteStaff(@PathVariable String code) {
+        staffService.deleteStaff(code);
+        return ResponseEntity.noContent().build();
+    }
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/controllers/UserController.java">
+package com.java.spring_boot_practice.controllers;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.services.UserServices;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/v1/user")
+@RequiredArgsConstructor
+public class UserController {
+    private final UserServices userServices;
+
+    @PostMapping()
+    @PreAuthorize("hasAuthority('user:create')")
+    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO userRequestDTO) {
+        UserResponseDTO userResponseDTO = userServices.createUser(userRequestDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(userResponseDTO);
+    }
+
+    @GetMapping()
+    @PreAuthorize("hasAuthority('user:read')")
+    public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
+        List<UserResponseDTO> users = userServices.getAllUsers();
+        return ResponseEntity.status(HttpStatus.OK).body(users);
+    }
+
+    @DeleteMapping("{userName}")
+    @PreAuthorize("hasAuthority('user:delete')")
+    public ResponseEntity deleteUser(@PathVariable String userName) {
+        userServices.deleteUserByUsername(userName);
+        return ResponseEntity.noContent().build();
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/DTOs/requests/OrderRequestDTO.java">
+package com.java.spring_boot_practice.DTOs.requests;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class OrderRequestDTO {
+    @NotNull(message = "Customer ID must not be null")
+    private Long customerId;
+
+    @NotEmpty(message = "Order items must not be empty")
+    @Valid
+    private List<OrderItemRequestDTO> items = new ArrayList<>();
+
+    @NotBlank
+    private String staffCode;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/exceptions/GlobalExceptionHandler.java">
+package com.java.spring_boot_practice.exceptions;
+
+import java.time.LocalDateTime;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.java.spring_boot_practice.DTOs.ErrorResponse;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.NOT_FOUND.value())
+                .message(ex.getMessage())
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateResourceException ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.CONFLICT.value())
+                .message(ex.getMessage())
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex,
+            HttpServletRequest request) {
+        String errorMessage = ex.getBindingResult().getFieldErrors().stream()
+                .map(err -> err.getField() + ": " + err.getDefaultMessage())
+                .findFirst()
+                .orElse("Invalid input value");
+
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.BAD_REQUEST.value())
+                .message(errorMessage)
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(GeneralException.class)
+    public ResponseEntity<ErrorResponse> handleBusinessException(GeneralException ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.BAD_REQUEST.value())
+                .message(ex.getMessage())
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex,
+            HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.CONFLICT.value())
+                .message("Data integrity violation: duplicate entry or invalid reference.")
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ErrorResponse> handleUnauthorized(UnauthorizedException ex, HttpServletRequest request) {
+        String message = (ex.getMessage() != null && !ex.getMessage().isBlank()) ? ex.getMessage() : "Unauthorized";
+        ErrorResponse error = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.UNAUTHORIZED.value())
+                .message(message)
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ErrorResponse> handleMissingHeader(MissingRequestHeaderException ex,
+            HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.UNAUTHORIZED.value())
+                .message("Missing required header: " + ex.getHeaderName())
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+    }
+
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(AuthorizationDeniedException ex, HttpServletRequest request) {
+        String message = (ex.getMessage() != null && !ex.getMessage().isBlank()) ? ex.getMessage() : "Forbidden";
+        ErrorResponse error = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.FORBIDDEN.value())
+                .message(message)
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        String message = (ex.getMessage() != null && !ex.getMessage().isBlank()) ? ex.getMessage() : "Forbidden";
+        ErrorResponse error = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.FORBIDDEN.value())
+                .message(message)
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErrorResponse> handleDisabled(DisabledException ex, HttpServletRequest request) {
+        String message = (ex.getMessage() != null && !ex.getMessage().isBlank()) ? ex.getMessage() : "Forbidden";
+        ErrorResponse error = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.FORBIDDEN.value())
+                .message(message)
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .message("Lỗi hệ thống: " + ex.getMessage())
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/mappers/UserMapper.java">
+package com.java.spring_boot_practice.mappers;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.manager.AdminUserCreateRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.models.User;
+
+@Mapper(componentModel = "spring")
+public interface UserMapper {
+
+    UserResponseDTO toUserResponseDto(User user);
+
+    @Mapping(target = "userId", ignore = true)
+    @Mapping(target = "userStatus", ignore = true)
+    @Mapping(target = "userPasswordHash", ignore = true)
+    @Mapping(target = "userCode", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "deletedAt", ignore = true)
+    @Mapping(target = "userRole", ignore = true)
+    User toUser(UserRequestDTO userRequestDto);
+
+    @Mapping(target = "userId", ignore = true)
+    @Mapping(target = "userPasswordHash", ignore = true)
+    @Mapping(target = "userCode", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "deletedAt", ignore = true)
+    @Mapping(target = "userRole", ignore = true)
+    @Mapping(target = "userStatus", ignore = true)
+    User toUserForAdmin(AdminUserCreateRequestDTO adminUserCreateRequestDTO);
+
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/models/User.java">
+package com.java.spring_boot_practice.models;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.UuidGenerator;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+@Table(name = "users")
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long userId;
+    @UuidGenerator(style = UuidGenerator.Style.RANDOM)
+    private UUID userCode;
+    private String fullName;
+    private String userName;
+    private String userPasswordHash;
+    private String userRole = "CUSTOMER";
+    private String userStatus = "ACTIVE";
+    @Email
+    private String email;
+    @CreationTimestamp
+    private Instant createdAt;
+    @UpdateTimestamp
+    private Instant updatedAt;
+    private Instant deletedAt;
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/repositories/OrderRepo.java">
+package com.java.spring_boot_practice.repositories;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.java.spring_boot_practice.models.Eorder;
+
+public interface OrderRepo extends JpaRepository<Eorder, Long> {
+    @Query("""
+            SELECT DISTINCT o FROM Eorder o
+            LEFT JOIN FETCH o.customer
+            LEFT JOIN FETCH o.staff
+            LEFT JOIN FETCH o.orderDetails od
+            LEFT JOIN FETCH od.product
+            WHERE o.orderId = :orderId
+            """)
+    Optional<Eorder> findByIdWithDetails(@Param("orderId") Long orderId);
+
+    @Override
+    @Query("""
+            SELECT DISTINCT o FROM Eorder o
+            LEFT JOIN FETCH o.customer
+            LEFT JOIN FETCH o.staff
+            LEFT JOIN FETCH o.orderDetails od
+            LEFT JOIN FETCH od.product
+            """)
+    List<Eorder> findAll();
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/impl/AuthServiceImpl.java">
+package com.java.spring_boot_practice.services.impl;
+
+import java.util.Date;
+
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.java.spring_boot_practice.DTOs.JwtInfo;
+import com.java.spring_boot_practice.DTOs.TokenPayload;
+import com.java.spring_boot_practice.DTOs.requests.AuthRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.LogoutRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.RefreshTokenDTO;
+import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.AuthReponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.exceptions.DuplicateResourceException;
+import com.java.spring_boot_practice.exceptions.UnauthorizedException;
+import com.java.spring_boot_practice.mappers.UserMapper;
+import com.java.spring_boot_practice.models.RedisToken;
+import com.java.spring_boot_practice.models.User;
+import com.java.spring_boot_practice.repositories.RedisRepo;
+import com.java.spring_boot_practice.repositories.UserRepo;
+import com.java.spring_boot_practice.services.AuthServices;
+import com.java.spring_boot_practice.services.JwtServices;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthServices {
+    private final UserRepo userRepo;
+    private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
+    private final JwtServices jwtServices;
+    private final RedisRepo redisRepo;
+
+    @Override
+    public AuthReponseDTO login(AuthRequestDTO authRequestDTO) {
+        String errorMessage = "Invalid username or password";
+        User user = userRepo.findByUserName(authRequestDTO.getUserName().trim())
+                .orElseThrow(() -> new UnauthorizedException(errorMessage));
+
+        if (!passwordEncoder.matches(authRequestDTO.getUserPassword(), user.getUserPasswordHash())) {
+            throw new UnauthorizedException(errorMessage);
+        }
+        if (!"ACTIVE".equalsIgnoreCase(user.getUserStatus())) {
+            throw new DisabledException("This account has been deactivated");
+        }
+
+        TokenPayload accessToken = jwtServices.generateToken(user, false);
+        TokenPayload refreshToken = jwtServices.generateToken(user, true);
+        long refreshTokenTtl = (refreshToken.getExpiredTime().getTime() - System.currentTimeMillis()) / 1000;
+        redisRepo.save(RedisToken.builder().jwtId(refreshToken.getJwtId()).ttl(refreshTokenTtl).build());
+
+        return AuthReponseDTO.builder()
+                .accessToken(accessToken.getToken())
+                .refreshToken(refreshToken.getToken())
+                .build();
+    }
+
+    @Override
+    public void logout(String accessToken, LogoutRequestDTO logoutRequestDTO) {
+        JwtInfo refreshJwtInfo = jwtServices.parseAndVerifySignatureAllowExpired(
+                logoutRequestDTO.getRefreshToken(), "REFRESH");
+        redisRepo.deleteById(refreshJwtInfo.getJwtId());
+
+        if (accessToken == null || accessToken.isBlank()) {
+            return;
+        }
+
+        JwtInfo accessJwtInfo = jwtServices.parseAndVerifySignatureAllowExpired(accessToken, "ACCESS");
+        Date expirationTime = accessJwtInfo.getExpiredTime();
+        if (expirationTime != null && expirationTime.after(new Date())) {
+            long ttl = (expirationTime.getTime() - System.currentTimeMillis()) / 1000;
+            if (ttl > 0) {
+                redisRepo.save(RedisToken.builder().jwtId(accessJwtInfo.getJwtId()).ttl(ttl).build());
+            }
+        }
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDTO register(UserRequestDTO userRequestDTO) {
+        String cleanUserName = userRequestDTO.getUserName().trim();
+        String cleanEmail = userRequestDTO.getEmail().trim().toLowerCase();
+
+        if (userRepo.findByUserName(cleanUserName).isPresent()) {
+            throw new DuplicateResourceException("Username is already taken");
+        }
+        if (userRepo.findByEmail(cleanEmail).isPresent()) {
+            throw new DuplicateResourceException("Email is already registered");
+        }
+
+        String encodedPassword = passwordEncoder.encode(userRequestDTO.getUserPassword());
+        User registeredUser = userMapper.toUser(userRequestDTO);
+        registeredUser.setUserName(cleanUserName);
+        registeredUser.setEmail(cleanEmail);
+        registeredUser.setUserPasswordHash(encodedPassword);
+        registeredUser.setUserRole("CUSTOMER");
+
+        userRepo.save(registeredUser);
+        return userMapper.toUserResponseDto(registeredUser);
+    }
+
+    @Override
+    public AuthReponseDTO refreshToken(RefreshTokenDTO refreshTokenDTO) {
+        JwtInfo jwtInfo = jwtServices.parseAndVerifyRefreshToken(refreshTokenDTO.getRefreshToken());
+        User user = userRepo.findByUserName(jwtInfo.getUserName())
+                .orElseThrow(() -> new UnauthorizedException("Invalid token"));
+
+        if (!"ACTIVE".equalsIgnoreCase(user.getUserStatus())) {
+            throw new DisabledException("This account has been deactivated");
+        }
+        if (redisRepo.findById(jwtInfo.getJwtId()).isEmpty()) {
+            throw new UnauthorizedException("Refresh token has been revoked");
+        }
+
+        TokenPayload newAccessToken = jwtServices.generateToken(user, false);
+        return AuthReponseDTO.builder()
+                .accessToken(newAccessToken.getToken())
+                .refreshToken(refreshTokenDTO.getRefreshToken())
+                .build();
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/impl/OrderServiceImpl.java">
+package com.java.spring_boot_practice.services.impl;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import org.springframework.stereotype.Service;
+
+import com.java.spring_boot_practice.DTOs.requests.OrderItemRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.OrderRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.OrderResponseDTO;
+import com.java.spring_boot_practice.exceptions.GeneralException;
+import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
+import com.java.spring_boot_practice.mappers.OrderMapper;
+import com.java.spring_boot_practice.models.Customer;
+import com.java.spring_boot_practice.models.Eorder;
+import com.java.spring_boot_practice.models.OrderDetail;
+import com.java.spring_boot_practice.models.Product;
+import com.java.spring_boot_practice.models.Staff;
+import com.java.spring_boot_practice.repositories.CustomerRepo;
+import com.java.spring_boot_practice.repositories.OrderRepo;
+import com.java.spring_boot_practice.repositories.ProductRepo;
+import com.java.spring_boot_practice.repositories.StaffRepo;
+import com.java.spring_boot_practice.services.OrderServices;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@Service
+public class OrderServiceImpl implements OrderServices {
+    private final OrderRepo orderRepo;
+    private final CustomerRepo customerRepo;
+    private final StaffRepo staffRepo;
+    private final ProductRepo productRepo;
+    private final OrderMapper orderMapper;
+
+    @Override
+    public OrderResponseDTO getOrderById(Long id) {
+        return orderMapper.toOrderResponseDTO(
+                orderRepo.findByIdWithDetails(id)
+                        .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay order: " + id)));
+    }
+
+    @Override
+    @Transactional
+    public OrderResponseDTO placeOrder(OrderRequestDTO orderRequestDTO) {
+        Customer customer = customerRepo.findByCustomerId(orderRequestDTO.getCustomerId())
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay khach hang"));
+        if (!Boolean.TRUE.equals(customer.getIsActive())) {
+            throw new GeneralException("Khach hang da ngung hoat dong");
+        }
+
+        Staff staff = null;
+        if (orderRequestDTO.getStaffCode() != null && !orderRequestDTO.getStaffCode().isBlank()) {
+            staff = staffRepo.findByStaffCode(orderRequestDTO.getStaffCode())
+                    .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien"));
+            if (!Boolean.TRUE.equals(staff.getIsActive())) {
+                throw new GeneralException("Nhan vien da ngung hoat dong");
+            }
+        }
+
+        Eorder order = new Eorder();
+        order.setOrderCode("OD" + System.currentTimeMillis());
+        order.setCustomer(customer);
+        order.setStaff(staff);
+        order.setAddressOrder(customer.getCustomerAddress());
+        order.setOrderDate(LocalDate.now());
+
+        Map<Long, Integer> mergedItems = new TreeMap<>();
+        for (OrderItemRequestDTO item : orderRequestDTO.getItems()) {
+            mergedItems.merge(item.getProductId(), item.getQuantity(), Integer::sum);
+        }
+
+        for (Map.Entry<Long, Integer> entry : mergedItems.entrySet()) {
+            Long productId = entry.getKey();
+            int quantity = entry.getValue();
+
+            Product product = productRepo.findByProductIdWithLock(productId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay san pham: " + productId));
+
+            if (!Boolean.TRUE.equals(product.getIsActive())) {
+                throw new GeneralException("San pham " + product.getProdName() + " da ngung kinh doanh");
+            }
+            if (product.getStock() < quantity) {
+                throw new GeneralException("San pham " + product.getProdName() + " khong du");
+            }
+            product.setStock(product.getStock() - quantity);
+
+            OrderDetail detail = OrderDetail.builder()
+                    .product(product)
+                    .quantity(quantity)
+                    .unitPrice(product.getPrice())
+                    .build();
+            order.addOrderDetail(detail);
+        }
+
+        Eorder savedOrder = orderRepo.save(order);
+        return orderMapper.toOrderResponseDTO(savedOrder);
+    }
+
+    @Override
+    public List<OrderResponseDTO> getAllOrders() {
+        return orderRepo.findAll().stream().map(orderMapper::toOrderResponseDTO).toList();
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/impl/StaffServiceImpl.java">
+package com.java.spring_boot_practice.services.impl;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.java.spring_boot_practice.DTOs.requests.StaffRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.StaffResponseDTO;
+import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
+import com.java.spring_boot_practice.mappers.StaffMapper;
+import com.java.spring_boot_practice.models.Department;
+import com.java.spring_boot_practice.models.Staff;
+import com.java.spring_boot_practice.models.User;
+import com.java.spring_boot_practice.repositories.DepartmentRepo;
+import com.java.spring_boot_practice.repositories.StaffRepo;
+import com.java.spring_boot_practice.repositories.UserRepo;
+import com.java.spring_boot_practice.services.StaffServices;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class StaffServiceImpl implements StaffServices {
+    private final UserRepo userRepo;
+    private final DepartmentRepo departmentRepo;
+    private final StaffRepo staffRepo;
+    private final StaffMapper staffMapper;
+
+    @Override
+    public List<StaffResponseDTO> getAllStaffs() {
+        return staffRepo.findAll().stream().map(staffMapper::toStaffResponseDTO).toList();
+    }
+
+    @Override
+    public StaffResponseDTO getByStaffCode(String code) {
+        Staff staff = staffRepo.findByStaffCode(code)
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien " + code));
+        if (!Boolean.TRUE.equals(staff.getIsActive())) {
+            throw new ResourceNotFoundException("Staff not found");
+        }
+        return staffMapper.toStaffResponseDTO(staff);
+    }
+
+    @Override
+    @Transactional
+    public StaffResponseDTO createStaff(StaffRequestDTO staffRequestDto) {
+        User user = userRepo.findById(staffRequestDto.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("User Not Found!"));
+        Department department = departmentRepo.findByDepartmentId(staffRequestDto.getDepartmentId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Khong tim thay phong ban " + staffRequestDto.getDepartmentId()));
+
+        Staff staffRequest = staffMapper.toStaff(staffRequestDto);
+        staffRequest.setDepartment(department);
+        staffRequest.setUser(user);
+        Staff savedStaff = staffRepo.save(staffRequest);
+        return staffMapper.toStaffResponseDTO(savedStaff);
+    }
+
+    @Override
+    @Transactional
+    public void patchStaff(String staffCode, StaffRequestDTO staffRequestDto) {
+        Staff patchedStaff = staffRepo.findByStaffCode(staffCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien: " + staffCode));
+
+        staffMapper.patchStaffFromDto(staffRequestDto, patchedStaff);
+
+        if (staffRequestDto.getDepartmentId() != null) {
+            Department department = departmentRepo.findByDepartmentId(staffRequestDto.getDepartmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Khong tim thay phong ban " + staffRequestDto.getDepartmentId()));
+            patchedStaff.setDepartment(department);
+        }
+        if (staffRequestDto.getUserId() != null) {
+            User user = userRepo.findById(staffRequestDto.getUserId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User Not Found!"));
+            patchedStaff.setUser(user);
+        }
+        staffRepo.save(patchedStaff);
+    }
+
+    @Override
+    @Transactional
+    public void updateStaff(String staffCode, StaffRequestDTO staffRequestDto) {
+        Staff updatedStaff = staffRepo.findByStaffCode(staffCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien: " + staffCode));
+
+        staffMapper.updateStaffFromDto(staffRequestDto, updatedStaff);
+
+        if (staffRequestDto.getDepartmentId() != null) {
+            Department department = departmentRepo.findByDepartmentId(staffRequestDto.getDepartmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Khong tim thay phong ban " + staffRequestDto.getDepartmentId()));
+            updatedStaff.setDepartment(department);
+        }
+        if (staffRequestDto.getUserId() != null) {
+            User user = userRepo.findById(staffRequestDto.getUserId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User Not Found!"));
+            updatedStaff.setUser(user);
+        }
+        staffRepo.save(updatedStaff);
+    }
+
+    @Override
+    @Transactional
+    public void deleteStaff(String staffCode) {
+        Staff removedStaff = staffRepo.findByStaffCode(staffCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay nhan vien: " + staffCode));
+        removedStaff.setIsActive(false);
+        staffRepo.save(removedStaff);
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/impl/UserServiceImpl.java">
+package com.java.spring_boot_practice.services.impl;
+
+import java.util.List;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.manager.AdminUserCreateRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+import com.java.spring_boot_practice.Enums.Role;
+import com.java.spring_boot_practice.exceptions.DuplicateResourceException;
+import com.java.spring_boot_practice.exceptions.GeneralException;
+import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
+import com.java.spring_boot_practice.mappers.UserMapper;
+import com.java.spring_boot_practice.models.User;
+import com.java.spring_boot_practice.repositories.UserRepo;
+import com.java.spring_boot_practice.services.UserServices;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserServices {
+    private final UserRepo userRepo;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    @Transactional
+    public UserResponseDTO createUser(UserRequestDTO userRequestDto) {
+        String cleanUserName = userRequestDto.getUserName().trim();
+        String cleanEmail = userRequestDto.getEmail().trim().toLowerCase();
+
+        if (userRepo.findByUserName(cleanUserName).isPresent()) {
+            throw new DuplicateResourceException("Username is already taken");
+        }
+        if (userRepo.findByEmail(cleanEmail).isPresent()) {
+            throw new DuplicateResourceException("Email is already registered");
+        }
+
+        User createdUser = userMapper.toUser(userRequestDto);
+        createdUser.setUserName(cleanUserName);
+        createdUser.setEmail(cleanEmail);
+        createdUser.setUserPasswordHash(passwordEncoder.encode(userRequestDto.getUserPassword()));
+        createdUser.setUserRole("CUSTOMER");
+        userRepo.save(createdUser);
+        return userMapper.toUserResponseDto(createdUser);
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDTO createUserForAdmin(AdminUserCreateRequestDTO adminUserCreateRequestDTO) {
+        String cleanUserName = adminUserCreateRequestDTO.getUserName().trim();
+        String cleanEmail = adminUserCreateRequestDTO.getEmail().trim().toLowerCase();
+        String roleName = adminUserCreateRequestDTO.getUserRole().trim().toUpperCase();
+
+        try {
+            Role.valueOf(roleName);
+        } catch (IllegalArgumentException e) {
+            throw new GeneralException("Invalid role: " + roleName);
+        }
+
+        if (userRepo.findByUserName(cleanUserName).isPresent()) {
+            throw new DuplicateResourceException("Username is already taken");
+        }
+        if (userRepo.findByEmail(cleanEmail).isPresent()) {
+            throw new DuplicateResourceException("Email is already registered");
+        }
+
+        User createdUser = userMapper.toUserForAdmin(adminUserCreateRequestDTO);
+        createdUser.setUserName(cleanUserName);
+        createdUser.setEmail(cleanEmail);
+        createdUser.setUserPasswordHash(passwordEncoder.encode(adminUserCreateRequestDTO.getUserPassword()));
+        createdUser.setUserRole(roleName);
+        userRepo.save(createdUser);
+        return userMapper.toUserResponseDto(createdUser);
+    }
+
+    @Override
+    public List<UserResponseDTO> getAllUsers() {
+        return userRepo.findAll().stream().map(userMapper::toUserResponseDto).toList();
+    }
+
+    @Override
+    public void deleteUserByUsername(String name) {
+        User deletedUser = userRepo.findByUserName(name)
+                .orElseThrow(() -> new ResourceNotFoundException("Cannot find User with username" + name));
+        deletedUser.setUserStatus("DELETED");
+        userRepo.save(deletedUser);
+    }
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/OrderServices.java">
+package com.java.spring_boot_practice.services;
+
+import java.util.List;
+
+import com.java.spring_boot_practice.DTOs.requests.OrderRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.OrderResponseDTO;
+
+public interface OrderServices {
+    OrderResponseDTO getOrderById(Long orderId);
+
+    OrderResponseDTO placeOrder(OrderRequestDTO orderRequestDTO);
+
+    List<OrderResponseDTO> getAllOrders();
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/services/UserServices.java">
+package com.java.spring_boot_practice.services;
+
+import java.util.List;
+
+import com.java.spring_boot_practice.DTOs.requests.UserRequestDTO;
+import com.java.spring_boot_practice.DTOs.requests.manager.AdminUserCreateRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.UserResponseDTO;
+
+public interface UserServices {
+    UserResponseDTO createUser(UserRequestDTO userRequestDto);
+
+    UserResponseDTO createUserForAdmin(AdminUserCreateRequestDTO adminUserCreateRequestDTO);
+
+    List<UserResponseDTO> getAllUsers();
+
+    void deleteUserByUsername(String name);
+}
+</file>
+
+<file path="pom.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.3</version>
+        <relativePath /> <!-- lookup parent from repository -->
+    </parent>
+    <groupId>com.java</groupId>
+    <artifactId>spring_boot_practice</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>spring_boot_practice</name>
+    <description />
+    <url />
+    <licenses>
+        <license />
+    </licenses>
+    <developers>
+        <developer />
+    </developers>
+    <scm>
+        <connection />
+        <developerConnection />
+        <tag />
+        <url />
+    </scm>
+    <properties>
+        <java.version>25</java.version>
+        <org.mapstruct.version>1.6.3</org.mapstruct.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+            <version>${org.mapstruct.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>3.2.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>0.2.0</version>
+                        </path>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>1.6.3</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/mappers/StaffMapper.java">
+package com.java.spring_boot_practice.mappers;
+
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
+
+import com.java.spring_boot_practice.DTOs.requests.StaffRequestDTO;
+import com.java.spring_boot_practice.DTOs.responses.StaffResponseDTO;
+import com.java.spring_boot_practice.models.Staff;
+
+@Mapper(componentModel = "spring")
+public interface StaffMapper {
+
+    @Mapping(source = "department.departmentName", target = "departmentName")
+    @Mapping(source = "user.userId", target = "userId")
+    StaffResponseDTO toStaffResponseDTO(Staff staff);
+
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "staffId", ignore = true)
+    @Mapping(target = "department", ignore = true)
+    @Mapping(target = "isActive", ignore = true)
+    Staff toStaff(StaffRequestDTO staffDto);
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "staffId", ignore = true)
+    @Mapping(target = "staffCode", ignore = true)
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "department", ignore = true)
+    @Mapping(target = "managerId", ignore = true)
+    @Mapping(target = "isActive", ignore = true)
+    void patchStaffFromDto(StaffRequestDTO staffRequestDto, @MappingTarget Staff staff);
+
+    @Mapping(target = "staffId", ignore = true)
+    @Mapping(target = "staffCode", ignore = true)
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "department", ignore = true)
+    @Mapping(target = "managerId", ignore = true)
+    @Mapping(target = "isActive", ignore = true)
+    void updateStaffFromDto(StaffRequestDTO staffRequestDto, @MappingTarget Staff staff);
+}
+</file>
+
+<file path="src/main/java/com/java/spring_boot_practice/testpipeline/pipeline2.java">
+package com.java.spring_boot_practice.testpipeline;
+
+import lombok.Getter;
+import lombok.Setter;
+// import java.util.logging;
+// import java.util.concurrent;
+// import java.util.function;
+
+public class pipeline2 {
+    private String name;
+
+    public pipeline2(String name, int integer) {
+        this.name = name + integer;
+    }
+
+    public pipeline2(String name, double percent) {
+        this.name = name + percent;
+    }
+
+    public Long caculate(Long price) {
+        return price + 500;
+
+    }
+
+    public Long cal(Long price) {
+        return price * 7;
+    }
+}
+</file>
+
+</files>

@@ -2,8 +2,6 @@ package com.java.spring_boot_practice.DTOs.responses;
 
 import java.math.BigDecimal;
 
-import com.java.spring_boot_practice.models.ProductType;
-
 import lombok.Data;
 
 @Data

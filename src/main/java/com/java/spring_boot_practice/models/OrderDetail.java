@@ -41,5 +41,6 @@ public class OrderDetail {
     private int quantity;
 
     @Column(nullable = false, precision = 18, scale = 2)
+    @NonNull
     private BigDecimal unitPrice;
 }

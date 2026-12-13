@@ -17,6 +17,13 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+file:
+  upload-dir: ${FILE_UPLOAD_DIR:./uploads}
+
 jwt:
   secret-key: ${APP_SECRET_KEY}
 data:

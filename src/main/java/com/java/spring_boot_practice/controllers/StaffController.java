@@ -52,21 +52,21 @@ public class StaffController {
 
     @PatchMapping("/{code}")
     @PreAuthorize("hasAuthority('staff:update')")
-    public ResponseEntity patchStaff(@PathVariable String code, @RequestBody StaffRequestDTO request) {
+    public ResponseEntity<?> patchStaff(@PathVariable String code, @RequestBody StaffRequestDTO request) {
         staffService.patchStaff(code, request);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{code}")
     @PreAuthorize("hasAuthority('staff:update')")
-    public ResponseEntity updateStaff(@PathVariable String code, @RequestBody StaffRequestDTO request) {
+    public ResponseEntity<?> updateStaff(@PathVariable String code, @RequestBody StaffRequestDTO request) {
         staffService.updateStaff(code, request);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{code}")
     @PreAuthorize("hasAuthority('staff:delete')")
-    public ResponseEntity deleteStaff(@PathVariable String code) {
+    public ResponseEntity<?> deleteStaff(@PathVariable String code) {
         staffService.deleteStaff(code);
         return ResponseEntity.noContent().build();
     }
