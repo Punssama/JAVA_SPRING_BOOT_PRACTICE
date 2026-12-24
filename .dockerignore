@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.vscode
+.env
+target
+uploads
+Baitap
+*.md
+*.pdf
+*.txt
+docker-compose.yaml
+Dockerfile
