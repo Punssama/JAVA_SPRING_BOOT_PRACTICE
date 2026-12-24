@@ -35,6 +35,6 @@ app:
     upload-dir: uploads/raw
     converted-dir: uploads/converted
   gotenberg:
-    url: ${APP_GOTENBERG_URL:localhost:3000}
+    url: ${APP_GOTENBERG_URL:http://localhost:3000}
     connect-timeout-seconds: 5
     read-timeout-seconds: 30
