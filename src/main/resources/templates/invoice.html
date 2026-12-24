@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="|Hoá đơn ${order.orderCode}|">Hoá đơn bán hàng</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 12mm 14mm 14mm 14mm;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background-color: #ffffff;
+        color: #1e293b;
+        font-family: "Be Vietnam Pro", "Inter", "Noto Sans", "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .invoice-sheet {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        background: #ffffff;
+      }
+
+      /* Thanh nhấn đầu trang */
+      .top-accent {
+        height: 5px;
+        width: 100%;
+        background: linear-gradient(90deg, #0f172a 0%, #0f172a 68%, #2563eb 68%, #2563eb 100%);
+        border-radius: 3px;
+        margin-bottom: 22px;
+      }
+
+      /* Header 2 cột */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 20px;
+      }
+
+      .brand-block {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        max-width: 56%;
+      }
+
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        background-color: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .brand-name {
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: 0.01em;
+        line-height: 1.25;
+        margin-bottom: 4px;
+      }
+
+      .brand-meta {
+        font-size: 11.5px;
+        color: #64748b;
+        line-height: 1.5;
+      }
+
+      .invoice-title-block {
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .invoice-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: 0.04em;
+        line-height: 1.2;
+        margin-bottom: 6px;
+      }
+
+      .invoice-code {
+        font-size: 13px;
+        color: #475569;
+        margin-bottom: 8px;
+        white-space: nowrap;
+      }
+
+      .invoice-code strong {
+        color: #2563eb;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Badge trạng thái */
+      .status-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .status-pending {
+        background-color: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+      }
+
+      .status-preparing {
+        background-color: #dbeafe;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+      }
+
+      .status-shipping {
+        background-color: #e0e7ff;
+        color: #3730a3;
+        border: 1px solid #c7d2fe;
+      }
+
+      .status-delivered {
+        background-color: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+      }
+
+      .status-cancelled {
+        background-color: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+      }
+
+      .status-default {
+        background-color: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+      }
+
+      /* Khối thông tin 2 cột */
+      .meta-grid {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .meta-card {
+        flex: 1;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #2563eb;
+        border-radius: 6px;
+        padding: 12px 15px;
+      }
+
+      .meta-card--dark {
+        border-left-color: #0f172a;
+      }
+
+      .meta-label {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
+      }
+
+      .meta-primary {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 3px;
+      }
+
+      .meta-sub {
+        font-size: 12px;
+        color: #475569;
+      }
+
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        padding: 2px 0;
+      }
+
+      .meta-row-key {
+        color: #64748b;
+        white-space: nowrap;
+      }
+
+      .meta-row-val {
+        color: #0f172a;
+        font-weight: 600;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Bảng sản phẩm */
+      .table-wrapper {
+        margin-bottom: 20px;
+      }
+
+      table.items-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: fixed;
+      }
+
+      table.items-table thead {
+        display: table-header-group;
+      }
+
+      table.items-table th {
+        background-color: #0f172a;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 10px 12px;
+        border: none;
+        text-align: left;
+      }
+
+      table.items-table th:first-child {
+        border-top-left-radius: 6px;
+        border-bottom-left-radius: 6px;
+      }
+
+      table.items-table th:last-child {
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
+      }
+
+      table.items-table td {
+        padding: 11px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+        color: #334155;
+        font-size: 12.5px;
+        word-wrap: break-word;
+      }
+
+      table.items-table tbody tr:nth-child(even) {
+        background-color: #f8fafc;
+      }
+
+      table.items-table tbody tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .col-stt {
+        width: 48px;
+      }
+
+      .col-qty {
+        width: 72px;
+      }
+
+      .col-price {
+        width: 132px;
+      }
+
+      .col-total {
+        width: 142px;
+      }
+
+      .text-center {
+        text-align: center !important;
+      }
+
+      .text-right {
+        text-align: right !important;
+      }
+
+      .num {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .product-name {
+        font-weight: 600;
+        color: #0f172a;
+      }
+
+      .line-total {
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .empty-row td {
+        text-align: center;
+        color: #64748b;
+        font-style: italic;
+        padding: 20px 12px;
+      }
+
+      /* Khối tổng tiền & ghi chú */
+      .summary-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+        margin-top: 4px;
+        margin-bottom: 28px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .notes-box {
+        flex: 1;
+        background-color: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        padding: 12px 14px;
+        font-size: 11.5px;
+        color: #475569;
+        line-height: 1.55;
+      }
+
+      .notes-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: #0f172a;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 4px;
+      }
+
+      .totals-box {
+        width: 320px;
+        flex-shrink: 0;
+      }
+
+      .totals-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 12px;
+        font-size: 12.5px;
+        color: #475569;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .totals-row .val {
+        color: #0f172a;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .grand-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+        padding: 12px 14px;
+        background-color: #0f172a;
+        color: #ffffff;
+        border-radius: 6px;
+      }
+
+      .grand-total-label {
+        font-size: 11.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #cbd5e1;
+      }
+
+      .grand-total-value {
+        font-size: 17px;
+        font-weight: 800;
+        color: #ffffff;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      /* Khu vực chữ ký */
+      .signature-section {
+        display: flex;
+        justify-content: space-between;
+        gap: 32px;
+        margin-top: 26px;
+        margin-bottom: 30px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .signature-box {
+        flex: 1;
+        text-align: center;
+      }
+
+      .signature-role {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 2px;
+      }
+
+      .signature-hint {
+        font-size: 11px;
+        color: #64748b;
+        font-style: italic;
+        margin-bottom: 54px;
+      }
+
+      .signature-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #334155;
+        padding-top: 6px;
+        border-top: 1px dotted #cbd5e1;
+        display: inline-block;
+        min-width: 170px;
+      }
+
+      /* Footer */
+      .footer {
+        border-top: 1px solid #e2e8f0;
+        padding-top: 12px;
+        text-align: center;
+        font-size: 11px;
+        color: #64748b;
+        line-height: 1.55;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .footer-thanks {
+        font-size: 12px;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="invoice-sheet">
+      <div class="top-accent"></div>
+
+      <!-- HEADER -->
+      <header class="header">
+        <div class="brand-block">
+          <div class="brand-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L3 7V17L12 22L21 17V7L12 2Z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+              <path d="M3 7L12 12L21 7" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round" />
+              <path d="M12 12V22" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <!-- Thay đổi thông tin cửa hàng của bạn tại đây -->
+            <div class="brand-name">TECH STORE VIETNAM</div>
+            <div class="brand-meta">
+              Số 123 Đường ABC, Quận XYZ, Hà Nội<br />
+              Hotline: 0900 000 000 · Email: support@techstore.vn
+            </div>
+          </div>
+        </div>
+
+        <div class="invoice-title-block">
+          <div class="invoice-title">HOÁ ĐƠN</div>
+          <div class="invoice-code">
+            Mã đơn: <strong th:text="${order.orderCode}">ORD_TEST_01</strong>
+          </div>
+          <div th:if="${order.status != null and !#strings.isEmpty(order.status)}"
+               th:switch="${#strings.toLowerCase(order.status)}">
+            <span th:case="'pending'" class="status-badge status-pending">Chờ xử lý</span>
+            <span th:case="'preparing'" class="status-badge status-preparing">Đang chuẩn bị</span>
+            <span th:case="'shipping'" class="status-badge status-shipping">Đang giao hàng</span>
+            <span th:case="'deliverd'" class="status-badge status-delivered">Đã giao hàng</span>
+            <span th:case="'delivered'" class="status-badge status-delivered">Đã giao hàng</span>
+            <span th:case="'cancelled'" class="status-badge status-cancelled">Đã huỷ</span>
+            <span th:case="*" class="status-badge status-default" th:text="${order.status}">Khác</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- THÔNG TIN KHÁCH HÀNG & ĐƠN HÀNG -->
+      <section class="meta-grid">
+        <div class="meta-card">
+          <div class="meta-label">Khách hàng</div>
+          <div class="meta-primary" th:text="${order.customerName ?: 'Khách lẻ'}">Trần Thị Bình</div>
+          <!-- Nếu sau này bổ sung addressOrder hoặc số điện thoại vào OrderResponseDTO, hiển thị thêm tại đây -->
+          <div class="meta-sub">Đơn hàng bán lẻ trực tiếp / trực tuyến</div>
+        </div>
+
+        <div class="meta-card meta-card--dark">
+          <div class="meta-label">Thông tin đơn hàng</div>
+          <div class="meta-row">
+            <span class="meta-row-key">Mã hoá đơn</span>
+            <span class="meta-row-val" th:text="${order.orderCode}">ORD_TEST_01</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-row-key">Nhân viên phụ trách</span>
+            <span class="meta-row-val" th:text="${order.staffName ?: 'Chưa phân công'}">Nguyễn Văn An</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-row-key">Số dòng sản phẩm</span>
+            <span class="meta-row-val" th:text="|${order.items != null ? #lists.size(order.items) : 0} mặt hàng|">4 mặt hàng</span>
+          </div>
+          <!-- Nếu sau này bổ sung orderDate vào OrderResponseDTO:
+          <div class="meta-row" th:if="${order.orderDate != null}">
+            <span class="meta-row-key">Ngày lập</span>
+            <span class="meta-row-val" th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy')}">17/12/2026</span>
+          </div>
+          -->
+        </div>
+      </section>
+
+      <!-- BẢNG CHI TIẾT SẢN PHẨM -->
+      <section class="table-wrapper">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th class="col-stt text-center">STT</th>
+              <th>Sản phẩm</th>
+              <th class="col-qty text-center">Số lượng</th>
+              <th class="col-price text-right">Đơn giá</th>
+              <th class="col-total text-right">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="item, stat : ${order.items}">
+              <td class="text-center num" th:text="${stat.count}">1</td>
+              <td class="product-name" th:text="${item.prodName}">Laptop MSI Katana 15 i7</td>
+              <td class="text-center num" th:text="${item.quantity}">1</td>
+              <td class="text-right num"
+                  th:text="|${#numbers.formatDecimal(item.unitPrice ?: 0, 1, 'POINT', 0, 'COMMA')} ₫|">
+                24.500.000 ₫
+              </td>
+              <td class="text-right num line-total"
+                  th:text="|${#numbers.formatDecimal(item.total ?: 0, 1, 'POINT', 0, 'COMMA')} ₫|">
+                24.500.000 ₫
+              </td>
+            </tr>
+            <tr class="empty-row" th:if="${order.items == null or #lists.isEmpty(order.items)}">
+              <td colspan="5">Chưa có sản phẩm nào trong đơn hàng.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- GHI CHÚ & TỔNG TIỀN -->
+      <section class="summary-section">
+        <div class="notes-box">
+          <div class="notes-title">Ghi chú &amp; Bảo hành</div>
+          <p>
+            • Vui lòng giữ hoá đơn này để đối chiếu khi bảo hành hoặc đổi trả sản phẩm.<br />
+            • Hàng hoá được kiểm tra nguyên vẹn trước khi bàn giao cho khách hàng.<br />
+            • Mọi thắc mắc xin liên hệ hotline kèm mã đơn hàng phía trên.
+          </p>
+        </div>
+
+        <div class="totals-box">
+          <div class="totals-row">
+            <span>Tạm tính</span>
+            <span class="val"
+                  th:text="|${#numbers.formatDecimal(order.totalPriceOfOrder ?: 0, 1, 'POINT', 0, 'COMMA')} ₫|">
+              30.750.000 ₫
+            </span>
+          </div>
+          <div class="totals-row">
+            <span>Đơn vị tiền tệ</span>
+            <span class="val">VNĐ</span>
+          </div>
+          <div class="grand-total">
+            <span class="grand-total-label">Tổng thanh toán</span>
+            <span class="grand-total-value"
+                  th:text="|${#numbers.formatDecimal(order.totalPriceOfOrder ?: 0, 1, 'POINT', 0, 'COMMA')} ₫|">
+              30.750.000 ₫
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHỮ KÝ -->
+      <section class="signature-section">
+        <div class="signature-box">
+          <div class="signature-role">Người mua hàng</div>
+          <div class="signature-hint">(Ký, ghi rõ họ tên)</div>
+          <div class="signature-name" th:text="${order.customerName ?: 'Khách lẻ'}">Trần Thị Bình</div>
+        </div>
+        <div class="signature-box">
+          <div class="signature-role">Nhân viên lập hoá đơn</div>
+          <div class="signature-hint">(Ký, ghi rõ họ tên)</div>
+          <div class="signature-name" th:text="${order.staffName ?: 'Chưa phân công'}">Nguyễn Văn An</div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="footer">
+        <div class="footer-thanks">Cảm ơn quý khách đã mua hàng!</div>
+        <div>
+          Hoá đơn điện tử được tạo tự động cho đơn hàng
+          <strong th:text="${order.orderCode}">ORD_TEST_01</strong> · TECH STORE VIETNAM
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

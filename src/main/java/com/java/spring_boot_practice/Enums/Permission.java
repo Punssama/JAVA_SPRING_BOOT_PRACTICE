@@ -8,6 +8,7 @@ import lombok.Getter;
 public enum Permission {
     // Order
     ORDER_READ("order:read"), ORDER_CREATE("order:create"), ORDER_DELETE("order:delete"), ORDER_UPDATE("order:update"),
+    ORDER_EXPORT("order:export"),
 
     // Staff
     STAFF_READ("staff:read"), STAFF_CREATE("staff:create"), STAFF_UPDATE("staff:update"), STAFF_DELETE("staff:delete"),
@@ -24,8 +25,8 @@ public enum Permission {
     CUSTOMER_DELETE("customer:delete"),
 
     // FILE
-    FILE_READ("file:read"), FILE_UPDATE("file:update"), FILE_DELELTE("file:delete"), FILE_VIEW("file:delete"),
-    FILE_DOWNLOAD("file:download"), FILE_UPLOAD("file:upload");
+    FILE_READ("file:read"), FILE_UPDATE("file:update"), FILE_DELELTE("file:delete"), FILE_VIEW("file:view"),
+    FILE_DOWNLOAD("file:download"), FILE_UPLOAD("file:upload"), FILE_SUBMIT("file:submit");
 
     private final String value;
 }

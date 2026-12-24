@@ -10,4 +10,5 @@ public class FileUploadResponseDTO {
     private String originalName;
     private String uploadedBy;
     private Instant createdAt;
+    private String status;
 }

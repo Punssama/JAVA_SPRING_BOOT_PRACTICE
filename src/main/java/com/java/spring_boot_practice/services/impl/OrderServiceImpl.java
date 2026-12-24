@@ -1,15 +1,19 @@
 package com.java.spring_boot_practice.services.impl;
 
+import com.java.spring_boot_practice.services.FileServices.FileService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.UUID;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import com.java.spring_boot_practice.DTOs.requests.OrderItemRequestDTO;
 import com.java.spring_boot_practice.DTOs.requests.OrderRequestDTO;
 import com.java.spring_boot_practice.DTOs.responses.OrderResponseDTO;
+import com.java.spring_boot_practice.DTOs.responses.file_response.FileDownloadResult;
 import com.java.spring_boot_practice.exceptions.GeneralException;
 import com.java.spring_boot_practice.exceptions.ResourceNotFoundException;
 import com.java.spring_boot_practice.mappers.OrderMapper;
@@ -23,18 +27,23 @@ import com.java.spring_boot_practice.repositories.OrderRepo;
 import com.java.spring_boot_practice.repositories.ProductRepo;
 import com.java.spring_boot_practice.repositories.StaffRepo;
 import com.java.spring_boot_practice.services.OrderServices;
+import com.java.spring_boot_practice.services.FileServices.HtmlToPdfConverter;
 
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.Context;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor
 @Service
+@RequiredArgsConstructor
 public class OrderServiceImpl implements OrderServices {
+    private final FileService fileService;
     private final OrderRepo orderRepo;
     private final CustomerRepo customerRepo;
     private final StaffRepo staffRepo;
     private final ProductRepo productRepo;
     private final OrderMapper orderMapper;
+    private final TemplateEngine templateEngine;
 
     @Override
     public OrderResponseDTO getOrderById(Long id) {
@@ -61,7 +70,7 @@ public class OrderServiceImpl implements OrderServices {
         }
 
         Eorder order = new Eorder();
-        order.setOrderCode("OD" + System.currentTimeMillis());
+        order.setOrderCode("OD" + UUID.randomUUID());
         order.setCustomer(customer);
         order.setStaff(staff);
         order.setAddressOrder(customer.getCustomerAddress());
@@ -95,6 +104,20 @@ public class OrderServiceImpl implements OrderServices {
         Eorder savedOrder = orderRepo.save(order);
         return orderMapper.toOrderResponseDTO(savedOrder);
     }
+
+    @Override
+    public FileDownloadResult exportInvoice(String orderCode, Authentication authentication) {
+        Eorder eorder = orderRepo.findByOrderCodeWithDetails(orderCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Cant find your order"));
+        OrderResponseDTO htmlDto = orderMapper.toOrderResponseDTO(eorder);
+        Context context = new Context();
+        context.setVariable("order", htmlDto);
+        String html = templateEngine.process("invoice", context);
+        return fileService.getHtmlAsPdf(html, orderCode + ".pdf");
+    }
+
+    // public record FileDownloadResult(Resource resource, String originalFilename,
+    // String contentType, Long size) {
 
     @Override
     public List<OrderResponseDTO> getAllOrders() {

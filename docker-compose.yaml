@@ -9,6 +9,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    restart: unless-stopped
+    networks:
+      - backend_net
+
+  gotenberg:
+    image: gotenberg/gotenberg:9
+    container_name: spring_gotenberg
+    ports:
+      - "3000:3000"
+    environment:
+      API_TIMEOUT: 30s
+      CHROMIUM_DENY_PRIVATE_IPS: "true"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--head", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
     networks:
       - backend_net
 
@@ -24,12 +43,18 @@ services:
     environment:
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      APP_GOTENBERG_URL: http://gotenberg:3000
+      FILE_UPLOAD_DIR: /app/uploads
       # Trỏ từ container về PostgreSQL đang chạy trên máy Windows
       DB_URL: jdbc:postgresql://host.docker.internal:5432/e_com_mini
+    volumes:
+      - ./uploads:/app/uploads
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
       redis:
+        condition: service_healthy
+      gotenberg:
         condition: service_healthy
     restart: unless-stopped
     networks:

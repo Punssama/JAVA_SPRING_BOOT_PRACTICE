@@ -8,6 +8,7 @@ import lombok.Data;
 
 @Data
 public class OrderResponseDTO {
+    private String orderCode;
     private String customerName;
     private String staffName;
     private List<OrderItemsResponseDTO> items = new ArrayList<>();

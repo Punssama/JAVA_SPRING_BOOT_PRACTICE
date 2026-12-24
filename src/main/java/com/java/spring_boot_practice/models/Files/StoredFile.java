@@ -1,6 +1,5 @@
 package com.java.spring_boot_practice.models.Files;
 
-import java.lang.ProcessBuilder.Redirect.Type;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -56,4 +55,6 @@ public class StoredFile {
     private Instant updatedAt;
     @Builder.Default
     private Boolean isActive = true;
+    @Builder.Default
+    private String status = "TEMPORARY";
 }
